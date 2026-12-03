@@ -1,0 +1,10 @@
+# Netlify / Cloudflare Pages: let ANY host app load the remote, always revalidate the entry file.
+/remoteEntry.js
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+/xtremisx-ui.css
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000
+/assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable

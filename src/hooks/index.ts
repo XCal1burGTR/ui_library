@@ -1,0 +1,92 @@
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+/** Controlled + uncontrolled in one hook: pass `value` to control, `defaultValue` otherwise. */
+export function useControllableState<T>(
+  value: T | undefined,
+  defaultValue: T,
+  onChange?: (next: T) => void,
+): [T, (next: T) => void] {
+  const [inner, setInner] = useState<T>(defaultValue);
+  const controlled = value !== undefined;
+  const current = controlled ? (value as T) : inner;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const set = useCallback(
+    (next: T) => {
+      if (!controlled) setInner(next);
+      onChangeRef.current?.(next);
+    },
+    [controlled],
+  );
+  return [current, set];
+}
+
+/** Subscribe to a CSS media query. Returns `fallback` during SSR. */
+export function useMediaQuery(query: string, fallback = false): boolean {
+  const subscribe = useCallback(
+    (cb: () => void) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', cb);
+      return () => mql.removeEventListener('change', cb);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => fallback,
+  );
+}
+
+export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');
+export const useIsMobile = () => useMediaQuery('(max-width: 639px)');
+export const usePrefersReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)');
+
+/** Turns true only after `active` has been true for `ms` — stops skeletons flashing on fast loads. */
+export function useDelayedFlag(active: boolean, ms: number): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setOn(false);
+      return;
+    }
+    const t = setTimeout(() => setOn(true), ms);
+    return () => clearTimeout(t);
+  }, [active, ms]);
+  return on;
+}
+
+/** Call `handler` when a pointer goes down outside every ref in `refs`. */
+export function useClickOutside(
+  refs: Array<React.RefObject<HTMLElement | null>>,
+  handler: () => void,
+  enabled = true,
+) {
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+  useEffect(() => {
+    if (!enabled) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (refs.some((r) => r.current?.contains(target))) return;
+      handlerRef.current();
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
+}
+
+/** Call `handler` on Escape while `enabled`. */
+export function useEscapeKey(handler: () => void, enabled = true) {
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handlerRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [enabled]);
+}

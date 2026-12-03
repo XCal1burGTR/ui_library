@@ -1,0 +1,215 @@
+/*
+ * Design tokens.
+ *
+ * Scope attributes (set by <ThemeProvider> or by any component's own props):
+ *   data-xu-theme  = light | dark | system
+ *   data-xu-accent = purple | green | blue | red | orange | black
+ *   data-xu-glass  = true | false
+ *
+ * Light/dark values come from light-dark(), driven by `color-scheme`, so every
+ * token flips with ONE attribute and "system" needs no JavaScript at all.
+ * Because variables inherit, a single <Button mode="dark" accent="red" /> inside
+ * a light page re-themes just that button.
+ */
+@layer xu-tokens {
+  :root {
+    /* Studio neutrals: warm alabaster paper in light, true matte carbon in dark */
+    --xu-bg: light-dark(#f8f8f7, #0b0b0c);
+    --xu-surface: light-dark(#ffffff, #131315);
+    --xu-surface-2: light-dark(#f1f1ef, #1c1c1f);
+    --xu-fg: light-dark(#141413, #ededef);
+    --xu-muted: light-dark(#656560, #8e8e93);
+    --xu-border: light-dark(#e5e5e1, #262629);
+    --xu-border-strong: light-dark(#d0d0ca, #3a3a3f);
+    --xu-field: light-dark(#ffffff, #0f0f11);
+    --xu-ring: var(--xu-accent);
+    --xu-overlay: light-dark(rgb(18 18 17 / 0.42), rgb(0 0 0 / 0.68));
+
+    /* Scrollbars follow the theme AND the accent */
+    --xu-scroll-thumb: color-mix(in oklab, var(--xu-muted) 42%, transparent);
+    --xu-scroll-thumb-hover: color-mix(in oklab, var(--xu-accent) 65%, transparent);
+    --xu-shimmer: light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.06));
+
+    /* Motion */
+    --xu-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --xu-ease-spring: cubic-bezier(0.34, 1.32, 0.5, 1);
+
+    /* Semantic text/border/icon tokens (4.5:1+ against --xu-surface in light & dark) */
+    --xu-info: light-dark(#1d53c9, #6ea3fb);
+    --xu-success: light-dark(#146e3b, #4cc986);
+    --xu-warning: light-dark(#a65408, #f2b238);
+    --xu-danger: light-dark(#c22727, #f47272);
+
+    /* Semantic solid fill tokens (4.5:1+ with paired -fg in both light & dark) */
+    --xu-info-solid: light-dark(#1e56d1, #2660de);
+    --xu-info-fg: #ffffff;
+    --xu-success-solid: light-dark(#15723e, #177d44);
+    --xu-success-fg: #ffffff;
+    --xu-warning-solid: light-dark(#a65408, #eba526);
+    --xu-warning-fg: light-dark(#ffffff, #171003);
+    --xu-danger-solid: light-dark(#c92a2a, #d13232);
+    --xu-danger-solid-hover: light-dark(#a82020, #b82525);
+    --xu-danger-fg: #ffffff;
+
+    /* Grounded physical elevation (no neon fog) */
+    --xu-shadow-c: light-dark(rgb(20 20 18 / 0.07), rgb(0 0 0 / 0.5));
+    --xu-shadow-a: light-dark(rgb(20 20 18 / 0.04), rgb(0 0 0 / 0.3));
+    --xu-shadow-rim: light-dark(rgb(255 255 255 / 0), rgb(255 255 255 / 0.055));
+    --xu-shadow-sm: 0 1px 2px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+    --xu-shadow-md: 0 2px 6px -1px var(--xu-shadow-a), 0 10px 24px -8px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+    --xu-shadow-lg: 0 6px 16px -4px var(--xu-shadow-a), 0 24px 48px -12px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
+
+    /* Glass material — crisp architectural translucency in both light & dark */
+    --xu-glass-bg: light-dark(rgb(255 255 255 / 0.72), rgb(22 22 25 / 0.68));
+    --xu-glass-border: light-dark(rgb(20 20 18 / 0.09), rgb(255 255 255 / 0.11));
+    --xu-glass-field: light-dark(rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.055));
+    --xu-glass-edge: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
+
+    /* Effective surface: solid by default, glassy when glass=true */
+    --xu-s-bg: var(--xu-surface);
+    --xu-s-border: var(--xu-border);
+    --xu-s-field: var(--xu-field);
+    --xu-s-edge: transparent;
+    --xu-s-blur: 0px;
+    --xu-s-sat: 100%;
+  }
+
+  /* Re-specify inherited color properties when color-scheme flips on nested scopes so light-dark() re-evaluates. */
+  [data-xu-theme="light"] {
+    color-scheme: light;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+  [data-xu-theme="dark"] {
+    color-scheme: dark;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+  [data-xu-theme="system"],
+  :root {
+    color-scheme: light dark;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
+
+  [data-xu-glass="true"] {
+    --xu-s-bg: var(--xu-glass-bg);
+    --xu-s-border: var(--xu-glass-border);
+    --xu-s-field: var(--xu-glass-field);
+    --xu-s-edge: var(--xu-glass-edge);
+    --xu-s-blur: 20px;
+    --xu-s-sat: 145%;
+  }
+  [data-xu-glass="false"] {
+    --xu-s-bg: var(--xu-surface);
+    --xu-s-border: var(--xu-border);
+    --xu-s-field: var(--xu-field);
+    --xu-s-edge: transparent;
+    --xu-s-blur: 0px;
+    --xu-s-sat: 100%;
+  }
+
+  /* Curated editorial accents.
+     --xu-accent        = accessible foreground/border/ring accent (4.5:1+ on surface in light & dark)
+     --xu-accent-solid  = rich saturated fill for buttons, switches, active pills (4.5:1+ with -solid-fg) */
+  :root,
+  [data-xu-accent="purple"] {
+    --xu-accent: light-dark(#5638c7, #a494f9);
+    --xu-accent-hover: light-dark(#4429ad, #bdb0fc);
+    --xu-accent-solid: light-dark(#5b3dd1, #6145d6);
+    --xu-accent-solid-hover: light-dark(#4b30b8, #7054e6);
+    --xu-accent-solid-fg: #ffffff;
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(86 56 199 / 0.09), rgb(164 148 249 / 0.14));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.16));
+    --xu-sw-thumb-checked: #ffffff;
+  }
+  [data-xu-accent="green"] {
+    --xu-accent: light-dark(#146e3b, #4cc986);
+    --xu-accent-hover: light-dark(#0f562e, #72dca2);
+    --xu-accent-solid: light-dark(#15723e, #177d44);
+    --xu-accent-solid-hover: light-dark(#105930, #168346);
+    --xu-accent-solid-fg: #ffffff;
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(20 110 59 / 0.09), rgb(76 201 134 / 0.13));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.15));
+    --xu-sw-thumb-checked: #ffffff;
+  }
+  [data-xu-accent="blue"] {
+    --xu-accent: light-dark(#1d53c9, #6ea3fb);
+    --xu-accent-hover: light-dark(#1641a3, #94bbfd);
+    --xu-accent-solid: light-dark(#1e56d1, #2660de);
+    --xu-accent-solid-hover: light-dark(#1744ab, #336ce8);
+    --xu-accent-solid-fg: #ffffff;
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(29 83 201 / 0.09), rgb(110 163 251 / 0.14));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.16));
+    --xu-sw-thumb-checked: #ffffff;
+  }
+  [data-xu-accent="red"] {
+    --xu-accent: light-dark(#c22727, #f47272);
+    --xu-accent-hover: light-dark(#9e1d1d, #f89595);
+    --xu-accent-solid: light-dark(#c92a2a, #d13232);
+    --xu-accent-solid-hover: light-dark(#a82020, #be2929);
+    --xu-accent-solid-fg: #ffffff;
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(194 39 39 / 0.09), rgb(244 114 114 / 0.14));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.15));
+    --xu-sw-thumb-checked: #ffffff;
+  }
+  [data-xu-accent="orange"] {
+    --xu-accent: light-dark(#b3400e, #f29457);
+    --xu-accent-hover: light-dark(#8f320a, #f6ad7d);
+    --xu-accent-solid: light-dark(#ba430f, #c24813);
+    --xu-accent-solid-hover: light-dark(#96350a, #af3f0f);
+    --xu-accent-solid-fg: #ffffff;
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(179 64 14 / 0.09), rgb(242 148 87 / 0.14));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.15));
+    --xu-sw-thumb-checked: #ffffff;
+  }
+  [data-xu-accent="black"] {
+    --xu-accent: light-dark(#141413, #ededef);
+    --xu-accent-hover: light-dark(#2c2c2a, #ffffff);
+    --xu-accent-solid: light-dark(#181817, #ededef);
+    --xu-accent-solid-hover: light-dark(#2b2b29, #ffffff);
+    --xu-accent-solid-fg: light-dark(#ffffff, #111113);
+    --xu-accent-fg: var(--xu-accent-solid-fg);
+    --xu-accent-soft: light-dark(rgb(20 20 19 / 0.07), rgb(237 237 239 / 0.1));
+    --xu-btn-edge: light-dark(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.65));
+    --xu-sw-thumb-checked: light-dark(#ffffff, #111113);
+  }
+}
+
+/* Colour tokens exposed to Tailwind as xu:bg-accent, xu:text-fg, xu:border-line … */
+@theme inline {
+  --color-bg: var(--xu-bg);
+  --color-surface: var(--xu-surface);
+  --color-surface-2: var(--xu-surface-2);
+  --color-fg: var(--xu-fg);
+  --color-muted: var(--xu-muted);
+  --color-line: var(--xu-border);
+  --color-field: var(--xu-s-field);
+  --color-accent: var(--xu-accent);
+  --color-accent-hover: var(--xu-accent-hover);
+  --color-accent-solid: var(--xu-accent-solid);
+  --color-accent-solid-hover: var(--xu-accent-solid-hover);
+  --color-accent-solid-fg: var(--xu-accent-solid-fg);
+  --color-accent-fg: var(--xu-accent-fg);
+  --color-accent-soft: var(--xu-accent-soft);
+  --color-info: var(--xu-info);
+  --color-info-solid: var(--xu-info-solid);
+  --color-info-fg: var(--xu-info-fg);
+  --color-success: var(--xu-success);
+  --color-success-solid: var(--xu-success-solid);
+  --color-success-fg: var(--xu-success-fg);
+  --color-warning: var(--xu-warning);
+  --color-warning-solid: var(--xu-warning-solid);
+  --color-warning-fg: var(--xu-warning-fg);
+  --color-danger: var(--xu-danger);
+  --color-danger-solid: var(--xu-danger-solid);
+  --color-danger-fg: var(--xu-danger-fg);
+  --shadow-xu-sm: var(--xu-shadow-sm);
+  --shadow-xu-md: var(--xu-shadow-md);
+  --shadow-xu-lg: var(--xu-shadow-lg);
+}

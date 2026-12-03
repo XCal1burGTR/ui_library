@@ -1,0 +1,9 @@
+node_modules
+dist
+demo-dist
+dist-lib
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store

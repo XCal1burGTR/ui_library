@@ -1,0 +1,28 @@
+/**
+ * Everything a host app can import at runtime, e.g.
+ *   const { Button } = await import('xtremisxUi/Button')
+ *   import { ThemeProvider } from 'xtremisxUi/ThemeProvider'
+ *
+ * Each component is exposed individually so hosts only download what they use,
+ * plus './all' for the whole kit and './styles' for the compiled CSS.
+ */
+const components = [
+  'ThemeProvider',
+  // core
+  'Button', 'Input', 'Select', 'Checkbox', 'Radio', 'Switch', 'Card', 'Badge',
+  'Avatar', 'Alert', 'Toast', 'Dialog', 'Tabs', 'Tooltip',
+  // data & layout
+  'Table', 'Pagination', 'Skeleton', 'EmptyState', 'Layout', 'Drawer',
+  // forms & navigation
+  'FormField', 'Combobox', 'DatePicker', 'TimePicker', 'TextFields', 'MultiSelect', 'Typography', 'Navbar', 'Breadcrumb', 'Sidebar',
+  // toggles, feedback, overlays, inputs
+  'Toggle', 'Spinner', 'Progress', 'Slider', 'Divider', 'Chip', 'Accordion', 'Popover', 'DropdownMenu', 'Stepper', 'FileUpload', 'OtpInput', 'Rating',
+  // display, feedback, utilities
+  'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea',
+] as const;
+
+export const exposes: Record<string, string> = {
+  './all': './src/index.ts',
+  './styles': './src/styles/index.css',
+  ...Object.fromEntries(components.map((name) => [`./${name}`, `./src/components/${name}/index.ts`])),
+};

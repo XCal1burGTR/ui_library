@@ -1,0 +1,102 @@
+import { cloneElement, useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { useClickOutside } from '../../hooks';
+import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
+
+export type MenuEntry =
+  | { type?: 'item'; label: ReactNode; onSelect: () => void; icon?: ReactNode; danger?: boolean; disabled?: boolean; shortcut?: string }
+  | { type: 'separator' };
+
+export interface DropdownMenuProps extends ScopeProps {
+  trigger: ReactElement<{ onClick?: (e: MouseEvent) => void; onKeyDown?: (e: KeyboardEvent) => void; 'aria-expanded'?: boolean; 'aria-controls'?: string; 'aria-haspopup'?: 'menu' }>;
+  items: MenuEntry[];
+  align?: 'start' | 'end';
+  /** Accessible name for the menu. */
+  label: string;
+}
+
+/** Action menu (WAI-ARIA menu button): ↓/↑/Home/End move, Enter or Space picks, Esc closes and returns focus. */
+export function DropdownMenu(props: DropdownMenuProps) {
+  const [scope, rest] = splitScope(props);
+  const { trigger, items, align = 'start', label } = rest;
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState<'first' | 'last'>('first');
+  const id = useId();
+
+  const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []);
+  const closeToTrigger = () => {
+    setOpen(false);
+    wrap.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus();
+  };
+
+  useClickOutside([wrap], () => setOpen(false), open);
+  useEffect(() => {
+    if (!open) return;
+    const list = enabled();
+    (first === 'last' ? list[list.length - 1] : list[0])?.focus();
+  }, [open, first]);
+
+  const onMenuKey = (e: KeyboardEvent) => {
+    const list = enabled();
+    const i = list.indexOf(document.activeElement as HTMLButtonElement);
+    const move = (n: number) => { e.preventDefault(); list[(n + list.length) % list.length]?.focus(); };
+    switch (e.key) {
+      case 'ArrowDown': move(i + 1); break;
+      case 'ArrowUp': move(i - 1); break;
+      case 'Home': move(0); break;
+      case 'End': move(list.length - 1); break;
+      case 'Escape': e.preventDefault(); closeToTrigger(); break;
+      case 'Tab': setOpen(false); break;
+    }
+  };
+
+  return (
+    <span ref={wrap} {...scopeAttrs(scope)} className="xu:relative xu:inline-flex">
+      {cloneElement(trigger, {
+        'aria-haspopup': 'menu',
+        'aria-expanded': open,
+        'aria-controls': open ? id : undefined,
+        onClick: (e: MouseEvent) => { trigger.props.onClick?.(e); setFirst('first'); setOpen((o) => !o); },
+        onKeyDown: (e: KeyboardEvent) => {
+          trigger.props.onKeyDown?.(e);
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setFirst(e.key === 'ArrowUp' ? 'last' : 'first'); setOpen(true); }
+        },
+      })}
+      {open && (
+        <div
+          ref={menuRef}
+          id={id}
+          role="menu"
+          aria-label={label}
+          onKeyDown={onMenuKey}
+          className={cx('xu-surface xu-pop xu-scroll xu:absolute xu:top-full xu:z-50 xu:mt-2 xu:min-w-48 xu:rounded-xl xu:p-1 xu:shadow-xu-lg', align === 'start' ? 'xu:left-0' : 'xu:right-0')}
+        >
+          {items.map((it, i) =>
+            it.type === 'separator' ? (
+              <div key={i} role="separator" className="xu:my-1 xu:h-px xu:bg-line" />
+            ) : (
+              <button
+                key={i}
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                disabled={it.disabled}
+                onClick={() => { it.onSelect(); closeToTrigger(); }}
+                className={cx(
+                  'xu-focus xu:flex xu:min-h-10 xu:w-full xu:cursor-pointer xu:items-center xu:gap-3 xu:rounded-lg xu:px-3 xu:text-left xu:text-sm xu:pointer-coarse:min-h-12',
+                  'xu:disabled:cursor-not-allowed xu:disabled:opacity-50 xu:focus:bg-accent-soft xu:hover:bg-accent-soft',
+                  it.danger ? 'xu:text-danger' : 'xu:text-fg',
+                )}
+              >
+                {it.icon && <span className="xu:inline-flex xu:size-4 xu:items-center xu:justify-center" aria-hidden="true">{it.icon}</span>}
+                <span className="xu:flex-1">{it.label}</span>
+                {it.shortcut && <kbd className="xu:text-xs xu:text-muted">{it.shortcut}</kbd>}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+    </span>
+  );
+}

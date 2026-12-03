@@ -1,0 +1,39 @@
+/* Demo-site-only styles. The library itself ships none of this (no resets, no globals). */
+html, body, #root { min-height: 100%; margin: 0; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Architectural studio backdrop: fine dot grid + restrained overhead light wash; intensifies cleanly for glass refraction */
+.demo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -6%, color-mix(in oklab, var(--xu-accent-solid) 7%, transparent), transparent 72%),
+    radial-gradient(circle, light-dark(rgb(20 20 19 / 0.065), rgb(255 255 255 / 0.055)) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+  transition: background 240ms ease;
+}
+.demo-backdrop span { display: none; }
+[data-xu-glass="true"] .demo-backdrop {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, color-mix(in oklab, var(--xu-accent-solid) 20%, transparent), transparent 68%),
+    radial-gradient(ellipse 60% 45% at 88% 22%, light-dark(rgb(20 20 19 / 0.07), rgb(255 255 255 / 0.06)), transparent 68%),
+    radial-gradient(ellipse 65% 45% at 50% 100%, color-mix(in oklab, var(--xu-accent-solid) 13%, transparent), transparent 70%),
+    radial-gradient(circle, light-dark(rgb(20 20 19 / 0.11), rgb(255 255 255 / 0.09)) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+.demo-content { position: relative; z-index: 1; }
+.demo-section { scroll-margin-top: 5rem; }
+.demo-h2 { margin: 0 0 .25rem; font-size: 1.25rem; font-weight: 700; color: var(--xu-fg); }
+.demo-lead { margin: 0 0 1rem; font-size: .875rem; color: var(--xu-muted); max-width: 46rem; }
+.demo-swatch { display: inline-flex; width: 2.5rem; height: 2.5rem; border-radius: 9999px; border: 2px solid transparent; background: transparent; cursor: pointer; align-items: center; justify-content: center; padding: 0; transition: transform 150ms ease, border-color 150ms ease; }
+@media (pointer: coarse) { .demo-swatch { width: 2.75rem; height: 2.75rem; } }
+.demo-swatch:hover { transform: scale(1.08); }
+.demo-swatch:focus-visible { outline: 2px solid var(--xu-fg); outline-offset: 2px; }
+.demo-swatch[aria-pressed="true"] { border-color: var(--xu-fg); }
+.demo-swatch span { width: 1.5rem; height: 1.5rem; border-radius: 9999px; display: block; box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.22)); }
+.demo-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; background: var(--xu-surface-2); color: var(--xu-fg); padding: .75rem 1rem; border-radius: .75rem; overflow-x: auto; white-space: pre; margin: 0; }
+.demo-chip { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; padding: .1rem .4rem; border-radius: .35rem; background: var(--xu-surface-2); color: var(--xu-fg); }
+
+@media (min-width: 1024px) { .demo-hide-lg { display: none !important; } }

@@ -1,0 +1,19 @@
+/*
+ * Xtremisx UI — compiled stylesheet.
+ *
+ * Safe to drop into any host app:
+ *  - every Tailwind utility is prefixed `xu:` so it can't collide with the host's Tailwind
+ *  - NO preflight/reset is shipped, so host styles are never touched
+ *  - all theming flows through CSS variables set by [data-xu-*] attributes (see tokens.css)
+ */
+@layer theme, base, xu-tokens, xu-components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme) prefix(xu);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(xu) source(none);
+
+@source "../components";
+@source "../hooks";
+@source "../utils";
+
+@import "./tokens.css";
+@import "./components.css";
