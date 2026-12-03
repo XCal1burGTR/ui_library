@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         dts: false,
       }),
     ],
-    server: { port: 5174, cors: true },
+    server: { port: Number(env.HOST_PORT) || 5174, cors: true },
     build: { target: 'chrome89', outDir: 'dist-host' },
   };
 });

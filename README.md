@@ -63,7 +63,14 @@ npm run build
 # Optional: bake the final URL into asset paths (recommended for CDNs and sub-paths)
 $env:PUBLIC_URL = "https://ui.yourdomain.com/"; npm run build
 ```
-Upload `dist/` to Vercel, Netlify, Cloudflare Pages, or S3 + CloudFront.
+**GitHub Pages (free):** push to `main`; `.github/workflows/deploy.yml` builds with the right
+`PUBLIC_URL` and publishes `dist/`. One-time setup: make the repo public (Pages on a free plan needs
+a public repo) and set Settings > Pages > Source to **GitHub Actions**. Live at
+`https://<owner>.github.io/<repo>/`, with the remote at `.../remoteEntry.js`. Pages sends
+`Access-Control-Allow-Origin: *` itself, but caches files for 10 minutes and ignores
+`_headers` / `vercel.json`, so a new release can take a few minutes to reach hosts.
+
+Or upload `dist/` to Vercel, Netlify, Cloudflare Pages, or S3 + CloudFront.
 `public/_headers` (Netlify, Cloudflare) and `vercel.json` already add the CORS and cache headers.
 On S3 / CloudFront, add `Access-Control-Allow-Origin: *` yourself. `remoteEntry.js` must **never** be
 cached long-term; the hashed files under `assets/` can be cached forever.

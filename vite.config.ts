@@ -22,6 +22,8 @@ const { version } = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const publicUrl = env.PUBLIC_URL || '/';
+  const devPort = Number(env.DEV_PORT) || 5173;
+  const previewPort = Number(env.PREVIEW_PORT) || 4173;
 
   if (mode === 'lib') {
     return {
@@ -67,11 +69,11 @@ export default defineConfig(({ mode, command }) => {
       }),
     ],
     server: {
-      port: 5173,
+      port: devPort,
       cors: true, // hosts on other origins must be able to fetch remoteEntry.js
-      origin: 'http://localhost:5173',
+      origin: `http://localhost:${devPort}`,
     },
-    preview: { port: 4173, cors: true },
+    preview: { port: previewPort, cors: true },
     build: {
       target: 'chrome89', // module federation needs top-level await support
       outDir: 'dist',

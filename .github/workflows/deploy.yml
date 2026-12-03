@@ -1,0 +1,59 @@
+name: Deploy to GitHub Pages
+
+# Builds the catalogue site + Module Federation remote and publishes dist/ to GitHub Pages.
+# Live at: https://<owner>.github.io/<repo>/            (catalogue)
+#          https://<owner>.github.io/<repo>/remoteEntry.js   (remote that host apps load)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push cancels an in-flight one.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      # Pages serves project sites from /<repo>/, so every chunk URL must carry that prefix.
+      # GitHub Pages hostnames are lowercase.
+      - name: Build
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          export PUBLIC_URL="https://${OWNER}.github.io/${REPO}/"
+          echo "PUBLIC_URL=${PUBLIC_URL}"
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -26,7 +26,7 @@
     "typecheck": "tsc --noEmit",
     "build": "vite build",
     "build:lib": "vite build --mode lib && tsc -p tsconfig.build.json",
-    "preview": "vite preview --port 4173 --strictPort",
+    "preview": "vite preview --strictPort",
     "host:dev": "vite --config host-example/vite.config.ts",
     "host:build": "vite build --config host-example/vite.config.ts"
   },
