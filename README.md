@@ -63,17 +63,25 @@ npm run build
 # Optional: bake the final URL into asset paths (recommended for CDNs and sub-paths)
 $env:PUBLIC_URL = "https://ui.yourdomain.com/"; npm run build
 ```
-**GitHub Pages (free):** push to `main`; `.github/workflows/deploy.yml` builds with the right
-`PUBLIC_URL` and publishes `dist/`. One-time setup: make the repo public (Pages on a free plan needs
-a public repo) and set Settings > Pages > Source to **GitHub Actions**. Live at
-`https://<owner>.github.io/<repo>/`, with the remote at `.../remoteEntry.js`. Pages sends
-`Access-Control-Allow-Origin: *` itself, but caches files for 10 minutes and ignores
-`_headers` / `vercel.json`, so a new release can take a few minutes to reach hosts.
+**Vercel (recommended, free Hobby plan for personal use):**
+1. Sign in at vercel.com with GitHub, then **Add New > Project** and import this repo.
+2. Vercel detects Vite. Build command `npm run build`, output directory `dist`. Deploy once to get your URL
+   (for example `https://ui-library-xxxx.vercel.app`).
+3. In **Settings > Environment Variables** add `PUBLIC_URL` = that URL **with a trailing slash**, then redeploy.
+   This makes every chunk URL absolute, so any host app can load the remote.
+4. Check that `https://<your-url>/remoteEntry.js` loads. Every later push to `main` redeploys automatically,
+   and every pull request gets its own preview URL.
 
-Or upload `dist/` to Vercel, Netlify, Cloudflare Pages, or S3 + CloudFront.
-`public/_headers` (Netlify, Cloudflare) and `vercel.json` already add the CORS and cache headers.
-On S3 / CloudFront, add `Access-Control-Allow-Origin: *` yourself. `remoteEntry.js` must **never** be
-cached long-term; the hashed files under `assets/` can be cached forever.
+`vercel.json` already sets CORS (`Access-Control-Allow-Origin: *`) and cache headers: `remoteEntry.js` is
+`no-cache`, the hashed files under `assets/` are cached forever. Vercel's Hobby plan is for non-commercial
+use only; for commercial work use Vercel Pro or another host.
+
+**Other hosts:** upload `dist/` to Netlify, Cloudflare Pages, GitHub Pages, or S3 + CloudFront.
+`public/_headers` (Netlify, Cloudflare) adds the CORS and cache headers. On S3 / CloudFront, add
+`Access-Control-Allow-Origin: *` yourself. GitHub Pages sends that header itself but caches files for
+10 minutes and ignores `_headers` / `vercel.json`, so a new release can take a few minutes to reach hosts.
+Build with `PUBLIC_URL` set to the final URL (for example `https://<owner>.github.io/<repo>/`).
+`remoteEntry.js` must **never** be cached long-term.
 
 Your site root is also the catalogue. `https://ui.yourdomain.com/remoteEntry.js` is the remote.
 
