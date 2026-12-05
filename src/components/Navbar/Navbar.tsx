@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type AnchorHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { useEscapeKey, useIsDesktop } from '../../hooks';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
@@ -21,19 +21,23 @@ export interface NavbarProps extends Omit<HTMLAttributes<HTMLElement>, 'children
    * `renderLink={(item, props) => <NavLink to={item.href} {...props}>{item.label}</NavLink>}`.
    */
   renderLink?: (item: NavItem, props: AnchorHTMLAttributes<HTMLAnchorElement>) => ReactNode;
+  /** Called whenever a navigation link (desktop or mobile) is clicked. */
+  onLinkClick?: (item: NavItem, event: MouseEvent<HTMLAnchorElement>) => void;
   menuLabel?: string;
 }
 
 const linkCls = (current?: boolean) =>
   cx(
-    'xu-focus xu:inline-flex xu:min-h-10 xu:items-center xu:rounded-lg xu:px-3 xu:text-sm xu:font-medium xu:transition-colors xu:pointer-coarse:min-h-11',
-    current ? 'xu:bg-accent-soft xu:text-accent' : 'xu:text-fg xu:hover:bg-accent-soft',
+    'xu-focus xu:inline-flex xu:min-h-10 xu:items-center xu:rounded-lg xu:px-2.5 xu:text-sm xu:whitespace-nowrap xu:transition-colors xu:pointer-coarse:min-h-11',
+    current
+      ? 'xu:bg-accent-soft xu:text-accent xu:font-semibold xu:shadow-[inset_0_-2px_0_var(--xu-accent)]'
+      : 'xu:font-medium xu:text-muted xu:hover:bg-surface-2 xu:hover:text-fg',
   );
 
 /** Top bar: inline links from `md` up, a disclosure menu (aria-expanded) on phones. */
 export function Navbar(props: NavbarProps) {
   const [scope, rest] = splitScope(props);
-  const { brand, links = [], actions, sticky, renderLink, menuLabel = 'Menu', className, ...native } = rest;
+  const { brand, links = [], actions, sticky, renderLink, onLinkClick, menuLabel = 'Menu', className, ...native } = rest;
   const [open, setOpen] = useState(false);
   const isDesktop = useIsDesktop();
   const panelId = useId();
@@ -47,7 +51,10 @@ export function Navbar(props: NavbarProps) {
       href: item.href,
       'aria-current': item.current ? 'page' : undefined,
       className: linkCls(item.current),
-      onClick: () => setOpen(false),
+      onClick: (e) => {
+        setOpen(false);
+        onLinkClick?.(item, e);
+      },
     };
     return renderLink ? renderLink(item, p) : <a {...p}>{item.label}</a>;
   };
@@ -60,7 +67,7 @@ export function Navbar(props: NavbarProps) {
     >
       <nav aria-label="Main" className="xu:mx-auto xu:flex xu:flex-wrap xu:min-h-14 xu:w-full xu:max-w-7xl xu:items-center xu:gap-2 xu:px-4 xu:sm:px-6 xu:lg:px-8">
         <div className="xu:mr-2 xu:flex xu:items-center xu:font-semibold">{brand}</div>
-        <ul className="xu:m-0 xu:hidden xu:min-w-0 xu:list-none xu:flex-wrap xu:items-center xu:gap-1 xu:p-0 xu:md:flex">
+        <ul className="xu-nav-links xu:m-0 xu:hidden xu:min-w-0 xu:list-none xu:flex-wrap xu:items-center xu:gap-1 xu:p-0 xu:md:flex">
           {links.map((l, i) => <li key={i}>{renderItem(l)}</li>)}
         </ul>
         <div className="xu:ml-auto xu:flex xu:items-center xu:gap-2">
@@ -80,7 +87,7 @@ export function Navbar(props: NavbarProps) {
         </div>
       </nav>
       <div id={panelId} hidden={!open} className="xu:border-t xu:border-line xu:px-4 xu:py-2 xu:md:hidden">
-        <ul className="xu:m-0 xu:flex xu:list-none xu:flex-col xu:gap-1 xu:p-0">
+        <ul className="xu-nav-links xu:m-0 xu:flex xu:list-none xu:flex-col xu:gap-1 xu:p-0">
           {links.map((l, i) => <li key={i} className="xu:flex xu:*:flex-1">{renderItem(l)}</li>)}
         </ul>
       </div>

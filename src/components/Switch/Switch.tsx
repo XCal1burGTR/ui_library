@@ -1,11 +1,21 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
+export type SwitchShape =
+  | 'refined'
+  | 'slant'
+  | 'round'
+  | 'cyber'
+  | 'quantum'
+  | 'liquid'
+  | 'hologram'
+  | 'kinetic';
+
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>, ScopeProps {
   label?: ReactNode;
   description?: ReactNode;
-  /** `refined` (default) rounded track with a gradient thumb and status LED; `slant` leaning track; `round` the classic pill (no text). */
-  shape?: 'refined' | 'slant' | 'round';
+  /** Visual style: classic (`refined`, `slant`, `round`) or futuristic animated (`cyber`, `quantum`, `liquid`, `hologram`, `kinetic`). */
+  shape?: SwitchShape;
   /** ON / OFF text inside the track. Default true; `false` makes a compact switch. */
   labels?: boolean;
   size?: 'sm' | 'md' | 'lg';
@@ -26,10 +36,14 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
       <span className="xu-sw" data-shape={shape} data-size={size} data-labels={labels}>
         {/* The input comes first so the track, thumb and labels can react to :checked. */}
         <input ref={ref} type="checkbox" role="switch" {...native} className="xu-focus" />
-        <span className="xu-sw-track" aria-hidden="true" />
+        <span className="xu-sw-track" aria-hidden="true">
+          <span className="xu-sw-track-fx" />
+        </span>
         <span className="xu-sw-label xu-sw-on" aria-hidden="true">{onLabel}</span>
         <span className="xu-sw-label xu-sw-off" aria-hidden="true">{offLabel}</span>
-        <span className="xu-sw-thumb" aria-hidden="true" />
+        <span className="xu-sw-thumb" aria-hidden="true">
+          <span className="xu-sw-thumb-core" />
+        </span>
       </span>
       {(label || description) && (
         <span className="xu:flex xu:flex-col xu:text-sm xu:leading-7">
