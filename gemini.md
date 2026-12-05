@@ -16,6 +16,7 @@ Summary of design upgrades, bug fixes, and new components implemented in this re
   - Added nested opposite-theme glass opacity safeguards and fixed Dark + Glass border contrast (e.g., `ChoiceCards` border tokens, `Chip` remove hover) by relying on CSS custom properties (`light-dark(...)`) instead of `xu:dark:` media-query utilities, because theme switching uses `[data-xu-theme]` / `color-scheme`.
 - **Switch / Toggle / SegmentedControl**
   - Updated pill geometry, subtle active elevation, and theme-aware neutral states across Light, Dark, and Glass.
+  - Added 5 futuristic animated `Switch` shapes (`SwitchShape`: `cyber`, `quantum`, `liquid`, `hologram`, `kinetic`) using CSS `linear()` spring physics, compositor-only animations, unclipped `:has(> input:focus-visible)` outlines for clipped tracks, `forced-colors` support, and `prefers-reduced-motion` fallbacks.
 
 ---
 
@@ -35,6 +36,9 @@ Summary of design upgrades, bug fixes, and new components implemented in this re
    - Added `look="segmented"` to `ChipChoice` and `clearable` support to `SegmentedControl` so single-choice groups match the segmented strip aesthetic cleanly.
 6. **24-Hour Clock Default** (`src/utils/date.ts` & Date/Time pickers)
    - Switched date/time pickers (`TimePicker`, `TimeRangePicker`, `DateTimePicker`, `DateTimeRangePicker`, `TimeClock`, `TimeColumns`) to default to a 24-hour clock (`hour12 = false`), keeping `hour12` available as an opt-in.
+7. **`Navbar` Active State, Scrollspy & Demo Sidebar Layout** (`src/components/Navbar/Navbar.tsx`, `demo/App.tsx`, `demo/demo.css`)
+   - Separated `Navbar` active link styling (`aria-current="page"` with accent pill + bottom indicator) from hover states, and added `onLinkClick` prop.
+   - Measured sticky navbar height dynamically (`--demo-nav-h`) for accurate `scroll-margin-top`, added `IntersectionObserver` + bottom-of-page scrollspy, and moved `demo/App.tsx` to a full-width shell with a sticky left Components Sidebar (plus mobile `Drawer`) and grouped sections (`Toggles, switches & checkboxes`).
 
 ---
 
@@ -59,7 +63,7 @@ All new component directories include `import '../../styles/load'` in `index.ts`
 
 - **Automatic Deploy Manifest (`vite.config.ts`, `public/_headers`, `vercel.json`)**
   - Every `npm run build` (`vite build`) emits `dist/version.json` (`version`, unique `buildId`, `builtAt`, `summary`, `latestRelease`) alongside `no-cache` headers and injects `__XU_VERSION__` / `__XU_BUILD_ID__` into the bundle.
-  - Added root `CHANGELOG.md` and bumped `package.json` to `0.2.0`.
-  - **Release Rule (Always Follow on Every Release/Deploy):** Before deploying changes, bump `version` in `package.json` and add a corresponding `## [X.Y.Z] - YYYY-MM-DD` entry to `CHANGELOG.md`. Even without a manual bump, every `vite build` generates a new `buildId` so open client tabs still detect the deployment and prompt the user cleanly to refresh.
-- Added interactive showcases in `demo/App.tsx` and `demo/Blocks.tsx` for `Action`, `PhoneInput`, `CurrencyInput`, `Banner`, `AvatarGroup`, `Changelog` + live deploy simulation, `ListPage` bulk selection + `status` states + portalled `Popover`, `DescriptionList`, and `Wizard`.
+  - Added root `CHANGELOG.md` and bumped `package.json` through `0.3.0` (with matching `APP_VERSION` fallback in `demo/App.tsx`).
+  - **Release & Engineering Log Rule (Always Follow on Every Feature/Release):** Always bump `version` in `package.json`, add a corresponding `## [X.Y.Z] - YYYY-MM-DD` entry to `CHANGELOG.md`, keep `APP_VERSION` fallback in `demo/App.tsx` synced, and record notable UI/component/behavior updates in `GEMINI.md` before finishing or deploying changes. Even without a manual bump, every `vite build` generates a new `buildId` so open client tabs still detect the deployment and prompt the user cleanly to refresh.
+- Added interactive showcases in `demo/App.tsx` and `demo/Blocks.tsx` for `Action`, `PhoneInput`, `CurrencyInput`, `Banner`, `AvatarGroup`, `Changelog` + live deploy simulation, `ListPage` bulk selection + `status` states + portalled `Popover`, `DescriptionList`, `Wizard`, and the 5 futuristic animated `Switch` variants (`cyber`, `quantum`, `liquid`, `hologram`, `kinetic`).
 - Updated `docs/USAGE.md` and `README.md` with API usage examples, props, and component directory entries.
