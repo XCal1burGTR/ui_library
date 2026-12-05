@@ -184,7 +184,7 @@ function SidebarNav({
   );
 }
 
-const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.2.0';
+const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.3.0';
 const APP_BUILD_ID = typeof __XU_BUILD_ID__ !== 'undefined' ? __XU_BUILD_ID__ : 'dev';
 
 /* ---------------- theme toolbar ---------------- */

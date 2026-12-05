@@ -2,6 +2,15 @@
 
 All notable changes to Xtremisx UI are documented in this file.
 
+## [0.3.0] - 2026-12-05
+### Added
+- 5 futuristic animated `Switch` variants (`SwitchShape`: `cyber`, `quantum`, `liquid`, `hologram`, `kinetic`) using `linear()` spring physics, compositor-only animations, unclipped focus rings, `forced-colors` support, and `prefers-reduced-motion` fallbacks.
+- `onLinkClick` prop on `Navbar` for router/scrollspy navigation handling.
+- Sticky left Components Sidebar (with component search filter and mobile `Drawer`) and full-width workspace layout in the demo catalogue, grouping switches, toggles, checkboxes, and radios together under `Toggles, switches & checkboxes`.
+
+### Fixed
+- Fixed `Navbar` active-state styling (`aria-current="page"` vs hover tint) and added dynamic sticky-header height tracking (`--demo-nav-h`) with `IntersectionObserver` scrollspy so section headings never clip beneath the top bar and only the active nav item stays highlighted.
+
 ## [0.2.0] - 2026-12-05
 ### Added
 - `Changelog` component, `ChangelogDialog`, `useVersionCheck` hook, and `parseChangelog` utility for built-in release notes and subtle live update prompts.
