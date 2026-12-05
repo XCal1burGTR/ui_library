@@ -1,10 +1,11 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { federation } from '@module-federation/vite';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { exposes } from './federation.exposes';
+import { parseChangelog } from './src/components/Changelog/parseChangelog';
 
 /**
  * Three ways to consume Xtremisx UI, all built from this one config:
@@ -19,18 +20,73 @@ import { exposes } from './federation.exposes';
  */
 const { version } = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')) as { version: string };
 
+function readLatestRelease() {
+  const changelogPath = resolve(__dirname, 'CHANGELOG.md');
+  if (!existsSync(changelogPath)) return undefined;
+  const releases = parseChangelog(readFileSync(changelogPath, 'utf-8'));
+  return releases.find((r) => r.version === version) ?? releases[0];
+}
+
+function versionManifestPlugin(buildId: string, builtAt: string): Plugin {
+  const latestRelease = readLatestRelease();
+  const payload = JSON.stringify(
+    {
+      version,
+      buildId,
+      builtAt,
+      summary: latestRelease?.changes?.[0]?.text ?? `Xtremisx UI v${version}`,
+      latestRelease,
+    },
+    null,
+    2,
+  );
+
+  const attachRoute = (middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void; end: (body: string) => void }, next: () => void) => void) => void }) => {
+    middlewares.use((req, res, next) => {
+      const path = (req.url ?? '').split('?')[0];
+      if (path.endsWith('/version.json')) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.end(payload);
+        return;
+      }
+      next();
+    });
+  };
+
+  return {
+    name: 'xtremisx-version-manifest',
+    configureServer(server) {
+      attachRoute(server.middlewares);
+    },
+    configurePreviewServer(server) {
+      attachRoute(server.middlewares);
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: payload });
+    },
+  };
+}
+
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const publicUrl = env.PUBLIC_URL || '/';
   const devPort = Number(env.DEV_PORT) || 5173;
   const previewPort = Number(env.PREVIEW_PORT) || 4173;
+  const builtAt = new Date().toISOString();
+  const buildId = command === 'build' ? `${version}-${Date.now().toString(36)}` : 'dev';
 
   if (mode === 'lib') {
     return {
       plugins: [react(), tailwindcss()],
       publicDir: false, // _headers / vercel config belong to the deployed site, not the npm package
       // npm consumers import styles.css themselves: no runtime <link> injection.
-      define: { __XU_INJECT_CSS__: false, __XU_VERSION__: JSON.stringify(version) },
+      define: {
+        __XU_INJECT_CSS__: false,
+        __XU_VERSION__: JSON.stringify(version),
+        __XU_BUILD_ID__: JSON.stringify(buildId),
+      },
       build: {
         outDir: 'dist-lib',
         lib: {
@@ -51,10 +107,15 @@ export default defineConfig(({ mode, command }) => {
   return {
     base: publicUrl,
     // Production remote: components inject their own <link> to /xtremisx-ui.css (see src/styles/load.ts).
-    define: { __XU_INJECT_CSS__: command === 'build', __XU_VERSION__: JSON.stringify(version) },
+    define: {
+      __XU_INJECT_CSS__: command === 'build',
+      __XU_VERSION__: JSON.stringify(version),
+      __XU_BUILD_ID__: JSON.stringify(buildId),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      versionManifestPlugin(buildId, builtAt),
       federation({
         name: 'xtremisxUi',
         filename: 'remoteEntry.js',

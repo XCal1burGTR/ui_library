@@ -10,7 +10,7 @@ const components = [
   'ThemeProvider',
   // core
   'Button', 'Input', 'Select', 'Checkbox', 'Radio', 'Switch', 'Card', 'Badge',
-  'Avatar', 'Alert', 'Toast', 'Dialog', 'Tabs', 'Tooltip',
+  'Avatar', 'AvatarGroup', 'Alert', 'Banner', 'Toast', 'Dialog', 'Tabs', 'Tooltip',
   // data & layout
   'Table', 'Pagination', 'Skeleton', 'EmptyState', 'Layout', 'Drawer',
   // forms & navigation
@@ -18,9 +18,9 @@ const components = [
   // toggles, feedback, overlays, inputs
   'Toggle', 'Spinner', 'Progress', 'Slider', 'Divider', 'Chip', 'Accordion', 'Popover', 'DropdownMenu', 'Stepper', 'FileUpload', 'OtpInput', 'Rating',
   // display, feedback, utilities
-  'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea',
+  'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea', 'Changelog',
   // page & form building blocks
-  'PageHeader', 'ListFooter', 'ListPage', 'CommandPalette', 'ChoiceCards', 'RepeatableList', 'SectionCard', 'FormDrawer', 'FormGrid', 'PhotoCapture', 'ChangeList', 'SummaryCard', 'Action',
+  'PageHeader', 'ListFooter', 'ListPage', 'CommandPalette', 'ChoiceCards', 'RepeatableList', 'SectionCard', 'FormDrawer', 'FormGrid', 'PhotoCapture', 'ChangeList', 'SummaryCard', 'Action', 'DescriptionList', 'Wizard',
 ] as const;
 
 export const exposes: Record<string, string> = {

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Action, Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardHeader, CardTitle, ChangeList, ChipChoice, ChoiceCards, Combobox, CommandPalette, FormDrawer, FormField,
-  FormGridItem, FormSection, Input, ListFooter, ListPage, PageHeader, PhotoCapture, RepeatableList, SectionCard, SegmentedControl, Select, Stack, SummaryCard, Textarea,
-  ToggleGroup, ToggleGroupItem, useToast,
+  Action, Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardHeader, CardTitle, ChangeList, ChipChoice, ChoiceCards, Combobox, CommandPalette, DescriptionList, FormDrawer, FormField,
+  FormGridItem, FormSection, Input, ListFooter, ListPage, PageHeader, PhotoCapture, Popover, RepeatableList, SectionCard, SegmentedControl, Select, Stack, SummaryCard, Textarea,
+  ToggleGroup, ToggleGroupItem, Wizard, useToast,
   type ComboboxOption, type CommandItem, type ListFilterValues, type SortState,
 } from '../src';
 
@@ -86,6 +86,22 @@ function ListPageDemo() {
         ]}
         filterValues={filters}
         onFilterValuesChange={setFilters}
+        toolbar={
+          <Popover align="end" label="View tips" trigger={<Button size="sm" variant="outline">View tips</Button>}>
+            <Stack gap={2}>
+              <strong>Table shortcuts</strong>
+              <span className="demo-lead" style={{ margin: 0 }}>Click column headers to sort, select rows for bulk actions, or use the row menu.</span>
+            </Stack>
+          </Popover>
+        }
+        selectable
+        selectionLabel={(r) => r.name}
+        bulkActions={(keys, clear) => (
+          <>
+            <Button size="sm" variant="outline" onClick={() => { toast.toast({ title: `Exported ${keys.length} patients`, status: 'info' }); clear(); }}>Export</Button>
+            <Button size="sm" danger onClick={() => { toast.toast({ title: `Archived ${keys.length} patients`, status: 'danger' }); clear(); }}>Archive</Button>
+          </>
+        )}
         columns={[
           { key: 'id', header: 'ID', render: (r) => r.id },
           { key: 'name', header: 'Name', sortable: true, render: (r) => <strong>{r.name}</strong> },
@@ -355,6 +371,61 @@ function PhotoDemo() {
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+function WizardDemo() {
+  const toast = useToast();
+  const [name, setName] = useState('Aarav Mehta');
+  const [err, setErr] = useState<string>();
+  return (
+    <Wizard
+      onComplete={async () => {
+        await wait(500);
+        toast.toast({ title: `Registered ${name}`, status: 'success' });
+      }}
+      steps={[
+        {
+          id: 'patient',
+          label: 'Patient',
+          description: 'Basic details',
+          error: err,
+          validate: () => {
+            if (!name.trim()) { setErr('Enter a patient name to continue.'); return false; }
+            setErr(undefined);
+            return true;
+          },
+          content: (
+            <FormField label="Full name" required>
+              <Input value={name} onChange={(e) => { setName(e.target.value); setErr(undefined); }} />
+            </FormField>
+          ),
+        },
+        {
+          id: 'visit',
+          label: 'Visit',
+          description: 'Department',
+          content: (
+            <FormField label="Department">
+              <Select defaultValue="opd" options={[{ value: 'opd', label: 'OPD — General' }, { value: 'cardio', label: 'Cardiology' }]} />
+            </FormField>
+          ),
+        },
+        {
+          id: 'confirm',
+          label: 'Confirm',
+          content: (
+            <DescriptionList
+              variant="plain"
+              items={[
+                { label: 'Patient', value: name || '—' },
+                { label: 'Visit type', value: 'OPD — General' },
+              ]}
+            />
+          ),
+        },
+      ]}
+    />
+  );
+}
+
 export function BlocksDemo() {
   const [days, setDays] = useState<string[]>(['Mon', 'Wed']);
   return (
@@ -409,6 +480,19 @@ export function BlocksDemo() {
             progress={{ value: 5, max: 8, label: 'Profile completeness' }} />
         </CardBody></Card>
       </Stack>
+      <Card><CardHeader><CardTitle>DescriptionList</CardTitle><CardDescription>Structured label/value detail grid for record and view pages.</CardDescription></CardHeader><CardBody>
+        <DescriptionList
+          items={[
+            { label: 'UHID', value: 'P-1000', copyValue: 'P-1000' },
+            { label: 'Phone', value: '+91 98200 22222', copyValue: '+91 98200 22222' },
+            { label: 'Primary doctor', value: 'Dr. Aarav Nair' },
+            { label: 'Insurance', value: '' },
+            { label: 'Address', value: '42 Residency Road, Indiranagar, Bengaluru 560038', span: 2 },
+          ]}
+        />
+      </CardBody></Card>
+
+      <Card><CardHeader><CardTitle>Wizard</CardTitle><CardDescription>Multi-step flow wrapping Stepper with per-step validation and async completion.</CardDescription></CardHeader><CardBody><WizardDemo /></CardBody></Card>
     </Stack>
   );
 }

@@ -79,6 +79,11 @@ export * from './components/PhotoCapture';
 export * from './components/ChangeList';
 export * from './components/SummaryCard';
 export * from './components/Action';
+export * from './components/Banner';
+export * from './components/AvatarGroup';
+export * from './components/DescriptionList';
+export * from './components/Wizard';
+export * from './components/Changelog';
 
 // Hooks
 export {

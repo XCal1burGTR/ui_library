@@ -5,13 +5,13 @@ Everything here is exported from `xtremisx-ui` (npm) and from the Module Federat
 or inherit them from `ThemeProvider`. Live examples of every block are in the catalogue under **Blocks**
 (`npm run dev`, then open `#blocks`).
 
-- [ListPage](#listpage) · [ListFooter](#listfooter) · [PageHeader](#pageheader)
+- [ListPage](#listpage) · [ListFooter](#listfooter) · [Action](#action) · [PageHeader](#pageheader)
 - [FormGrid, FormSection](#formgrid) · [SectionCard](#sectioncard) · [FormDrawer](#formdrawer)
-- [ChoiceCards, ChipChoice](#choicecards--chipchoice) · [RepeatableList](#repeatablelist)
-- [Combobox (async)](#combobox-async-search) · [Select](#select) · [PhotoCapture](#photocapture)
-- [CommandPalette](#commandpalette) · [ChangeList](#changelist) · [SummaryCard](#summarycard)
-- [Date and time](#date-and-time) · [Sidebar](#sidebar) · [Weekday picker](#weekday-picker)
-- [Glass, Switch, Toggle, Checkbox](#look-and-feel)
+- [ChoiceCards, ChipChoice](#choicecards--chipchoice) · [RepeatableList](#repeatablelist) · [Wizard](#wizard)
+- [Combobox (async)](#combobox-async-search) · [Select](#select) · [PhoneInput & CurrencyInput](#phoneinput--currencyinput) · [PhotoCapture](#photocapture)
+- [CommandPalette](#commandpalette) · [ChangeList](#changelist) · [DescriptionList](#descriptionlist) · [SummaryCard](#summarycard)
+- [Banner](#banner) · [AvatarGroup](#avatargroup) · [Changelog & Live Updates](#changelog--live-updates) · [Date and time](#date-and-time) · [Sidebar](#sidebar) · [Weekday picker](#weekday-picker)
+- [Look and feel (Buttons, Glass, Portals, Controls)](#look-and-feel)
 
 ---
 
@@ -33,15 +33,33 @@ A whole list screen: header, filters, active-filter chips, table, pager and ever
   ]}
   filterValues={filters}
   onFilterValuesChange={setFilters}
-  columns={[{ key: 'name', header: 'Name', sortable: true, render: (r) => r.name }]}
+  columns={[
+    { key: 'name', header: 'Name', sortable: true, render: (r) => r.name },
+    {
+      key: 'actions', header: 'Actions', align: 'right',
+      render: (r) => <Action rowLabel={r.name} onView={() => view(r)} onEdit={() => edit(r)} onDelete={() => remove(r)} />,
+    },
+  ]}
   rows={rows}
   rowKey={(r) => r.id}
   sort={sort}
   onSortChange={setSort}
+  selectable                   // checkbox column + indeterminate select-all header
+  selectedKeys={selected}
+  onSelectedKeysChange={setSelected}
+  bulkActions={(keys, clear) => (
+    <>
+      <Button size="sm" variant="outline" onClick={() => exportRows(keys)}>Export</Button>
+      <Button size="sm" variant="danger" onClick={() => { archiveRows(keys); clear(); }}>Archive</Button>
+    </>
+  )}
   loading={isLoading}          // first load: skeleton rows
   refreshing={isFetching}      // filter / page change: rows stay, dimmed
+  status={listStatus}          // optional override: 'offline' | 'denied' | 'session-expired'
   error={error?.message}       // failed load, with "Try again" when onRetry is set
   onRetry={refetch}
+  onSignIn={signIn}            // shown in 'session-expired' status
+  onRequestAccess={reqAccess}  // shown in 'denied' status
   emptyState={{ title: 'No patients yet', description: '…', action: <Button>Register patient</Button> }}
   footer={{ page, pageSize, total, onPageChange: setPage, pageSizeOptions: [10, 25, 50], onPageSizeChange: setPageSize }}
 />
@@ -51,11 +69,12 @@ You own the data. `ListPage` only displays it, so use it with any fetching libra
 
 | State | When | Shows |
 |---|---|---|
+| Status override | `status` is `'offline'`, `'denied'`, or `'session-expired'` | Built-in `EmptyState` (`offline` uses `onRetry`, `denied` uses `onRequestAccess`, `session-expired` uses `onSignIn`; customize with `statusContent`) |
 | Error | `error` is set | Message + **Try again** (if `onRetry`) |
 | Loading | `loading` | Skeleton rows |
 | Nothing yet | no rows and **no filter applied** | `emptyState` (your call to action) |
 | No results | no rows and a filter is applied | "No … match", the filters in play, **Clear all filters** |
-| Data | rows | Table; `refreshing` dims it without removing rows |
+| Data | rows | Table (plus bulk selection toolbar when `selectable` and `selectedKeys.length > 0`); `refreshing` dims it without removing rows |
 
 Filters show as removable chips; **Clear all** resets everything. Search is debounced. Changing a filter should reset
 your `page` to 1 (see the demo). Filter values: `string` (search, select), `string[]` (multiselect), `{ start, end }` (dateRange).
@@ -144,10 +163,26 @@ Single-choice groups (native radios: arrow keys, one tab stop).
   error={touched && !method ? 'Choose a method.' : undefined} hint="Pick one."
   options={[{ value: 'walkin', label: 'Walk-in', description: 'Patient is at the desk', icon: '🚶' }, …]} />
 
-<ChipChoice legend="Referral" clearable value={ref} onValueChange={setRef}
+<ChipChoice legend="Referral" look="segmented" clearable value={ref} onValueChange={setRef}
   options={[{ value: 'self', label: 'Self' }, { value: 'doctor', label: 'Doctor' }]} />
 ```
 `required` adds the star and announces "(required)". `clearable` adds a **Clear** link once something is picked (value becomes `null`).
+Pass `look="segmented"` on `ChipChoice` (or `clearable` on `SegmentedControl`) for a pill/segmented strip look.
+
+## Action
+Compact `ACTIONS` cell for `Table` and `ListPage` rows (`Action` / `RowActions` are aliases).
+
+```tsx
+<Action
+  rowLabel={row.name}                 // accessible labels ("Edit Aarav Mehta", "More actions for Aarav Mehta")
+  maxInline={1}                       // inline icon buttons shown before overflowing into the ⋯ menu
+  onView={() => openView(row)}
+  onEdit={() => openEdit(row)}
+  onDelete={() => confirmDelete(row)} // automatically marked destructive in the menu
+  items={[{ label: 'Duplicate', onSelect: () => duplicate(row) }]}
+/>
+```
+Overflow items open in a portalled `DropdownMenu` so scrollable/narrow tables never clip the menu.
 
 ## RepeatableList
 Add, remove and clear rows of a sub-form.
@@ -155,6 +190,7 @@ Add, remove and clear rows of a sub-form.
 ```tsx
 <RepeatableList<Doc>
   legend="Documents" noun="document" rowTitle="Document"   // "Document 1", "Document 2"…
+  rowHeader={(d, index) => <Badge status="neutral">#{index + 1} · {d.type || 'Draft'}</Badge>}
   value={docs} onValueChange={setDocs}
   min={0} max={3} clearable
   createItem={() => ({ type: '', number: '' })}
@@ -166,7 +202,7 @@ Add, remove and clear rows of a sub-form.
   )}
 />
 ```
-Rows have stable keys, so typing never loses focus. "Add another" disables at `max`; Remove disables at `min`. After adding, focus moves to the new row.
+Rows have stable keys, so typing never loses focus. Use `rowHeader` to render a custom badge, status, or summary in each row's header slot. "Add another" disables at `max`; Remove disables at `min`. After adding, focus moves to the new row.
 
 ## Combobox: async search
 ```tsx
@@ -231,6 +267,88 @@ Typing filters with scoring (label, keywords, group). Arrows move, Enter runs, E
 ```
 `undefined`, `null` and `''` mean "empty". `emptyText` shows when there are no changes.
 
+## PhoneInput & CurrencyInput
+```tsx
+<PhoneInput
+  countryCode={dial}
+  onCountryCodeChange={setDial}
+  value={phone}
+  onChange={(e) => setPhone(e.target.value)}
+  placeholder="98200 11111"
+/>
+
+<CurrencyInput
+  symbol="₹" locale="en-IN" decimals={2} min={0}
+  value={fee}
+  onChange={(e) => setFee(e.target.value)}
+/>
+```
+`PhoneInput` pairs a country calling-code selector (`countryCodes` configurable) with a `tel` input. `CurrencyInput` lets the user type raw numbers while focused and formats via `Intl.NumberFormat` on blur.
+
+## DescriptionList
+Semantic `<dl>` key-value grid for record detail views, summaries, and audit panels.
+
+```tsx
+<DescriptionList
+  columns={2} variant="card" emptyText="—"
+  items={[
+    { label: 'MRN', value: 'PAT-4082', copyValue: 'PAT-4082' },
+    { label: 'Primary doctor', value: 'Dr. Kavita Rao', hint: 'Cardiology' },
+    { label: 'Address', value: '221B Baker St', span: 2 },
+  ]}
+/>
+```
+Supports `columns={1 | 2 | 3}`, `variant="card" | "plain" | "striped"`, `copyValue` (renders an inline `CopyButton`), and per-item `span`.
+
+## Wizard
+Multi-step flow wrapping `Stepper` with per-step validation and Back / Continue / Finish controls.
+
+```tsx
+<Wizard
+  current={step} onCurrentChange={setStep}
+  onComplete={async () => { await submitForm(); }}
+  steps={[
+    { id: 'patient', label: 'Patient', validate: () => (!name ? 'Enter name' : true), content: <PatientFields /> },
+    { id: 'visit', label: 'Visit', content: <VisitFields /> },
+    { id: 'review', label: 'Review', content: <ReviewStep /> },
+  ]}
+/>
+```
+`validate` can be sync or async (return `false` or an error message string to halt progression and show an alert on the step). Async `onComplete` displays a loading state on the final button.
+
+## Banner
+Full-width status strip (`neutral | info | success | warning | danger`) with optional `sticky`, `icon`, `action`, and `onDismiss`.
+
+```tsx
+<Banner status="warning" title="Scheduled maintenance at 02:00 UTC" action={<Button size="sm" variant="outline">Details</Button>} onDismiss={hide} />
+```
+
+## AvatarGroup
+Stacked overlapping avatars with an automatic `+N` overflow badge.
+
+```tsx
+<AvatarGroup max={4} size="sm" label="Care team" items={[{ name: 'Aarav Mehta' }, { name: 'Priya Nair', src: '...' }]} />
+```
+
+## Changelog & Live Updates
+Subtle version badge + manual check/refresh trigger + changelog dialog + automatic live deploy notification toast via `useVersionCheck`.
+
+```tsx
+import changelogMd from './CHANGELOG.md?raw';
+
+<Changelog
+  currentVersion={__XU_VERSION__}
+  currentBuildId={__XU_BUILD_ID__}
+  markdown={changelogMd}
+  manifestUrl={`${import.meta.env.BASE_URL}version.json`}
+  storageKey="app-last-seen-version"
+/>
+```
+
+- Every `npm run build` automatically emits `dist/version.json` (`{ version, buildId, builtAt, summary, latestRelease }`) with `no-cache` headers in `public/_headers` and `vercel.json`.
+- Previously open browser tabs poll `version.json` on focus, visibility restore, and every `checkIntervalMs` (default 60s). When a newer deploy is detected, `Changelog` shows a subtle toast matching Xtremisx UI with **Refresh** and **Changes** actions, plus highlights the navbar refresh control.
+- Pass `releases` or `markdown` (parsed with `parseChangelog`), or call `useVersionCheck` directly for custom banners/prompts.
+
 ## SummaryCard
 ```tsx
 <SummaryCard heading="Patient preview" name="Aarav Mehta" title="Aarav Mehta" subtitle="34 yrs · Male"
@@ -243,7 +361,7 @@ Pass `avatar` to replace the default avatar (for example a ringed photo).
 ---
 
 ## Date and time
-All pickers are **typeable**: click the field to open, or type (`3/14/2026`, `14 mar 26`, `930`, `9pm`, `9:30 pm`) and the
+All pickers are **typeable** and default to a **24-hour clock** (`hour12` opts into 12-hour AM/PM): click the field to open, or type (`3/14/2026`, `14 mar 26`, `09:30`, `9pm`, `9:30 pm`) and the
 calendar or clock follows as you type. Enter or leaving the field commits; Esc reverts; unreadable text shows an error.
 
 | Component | Value |
@@ -292,8 +410,9 @@ No separate component: use `ToggleGroup` in multiple mode.
 ```
 
 ## Look and feel
-- **Glass** (`glass` prop or `ThemeProvider defaultGlass`): frosted surfaces with a sheen and a hairline edge. With `<ThemeProvider page glass>` the page gets
-  a soft accent-tinted backdrop so there is something to frost. Popups stay readable.
-- **Switch / Toggle / ToggleGroup**: springier thumb, glow when on, soft hover and press; pressed toggles lift. Respect `prefers-reduced-motion`.
-- **Checkbox / CheckboxGroup / MultiSelect**: the tick is drawn, hover shows a halo, and each option in a group is a full-width row that highlights on hover and when checked.
+- **Buttons**: **Precision Capsule** silhouette (`border-radius: 9999px`) with a crisp hairline edge and gentle tactile spring press.
+- **Colors & Glass** (`glass` prop or `ThemeProvider defaultGlass`): calibrated studio neutrals (`#f8f8f7` paper in light, `#0b0b0c` carbon in dark) paired with six accessible accents (`violet`, `green`, `blue`, `red`, `orange`, `mono`). Frosted glass uses `backdrop-filter` with a clean border (`light-dark`) while portalled popups stay legible.
+- **Portalled popups**: `DropdownMenu`, `Popover`, `Select`, and `Combobox` render via portals into `closest('dialog') ?? document.body` with viewport flip/clamping so scrolling containers and table cells never clip menus.
+- **Switch / Toggle / ToggleGroup**: pill geometry with spring-animated thumb, subtle shadow when active, and crisp contrast across Light, Dark, and Glass.
+- **Checkbox / CheckboxGroup / MultiSelect**: animated tick, soft focus/hover halo, and full-width interactive option rows.
 - **No horizontal scroll**: tabs, segmented controls, navbars and nav lists wrap; popups clamp to the viewport.

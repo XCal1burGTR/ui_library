@@ -1,6 +1,6 @@
 {
   "name": "xtremisx-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Responsive, accessible, themeable React component library (light/dark, glass, 6 accents). Ships as an npm package and as a Module Federation remote.",
   "type": "module",
   "sideEffects": [

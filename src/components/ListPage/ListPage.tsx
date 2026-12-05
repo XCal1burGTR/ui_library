@@ -10,6 +10,7 @@ import { PageHeader } from '../PageHeader/PageHeader';
 import { Select } from '../Select/Select';
 import { Table, type SortState, type TableColumn } from '../Table/Table';
 import { SearchInput } from '../TextFields/TextFields';
+import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 
 interface FilterBase { key: string; label: string }
@@ -62,6 +63,14 @@ export interface ListPageProps<T> extends ScopeProps {
   emptyState?: { title?: ReactNode; description?: ReactNode; action?: ReactNode };
   /** Row count wording for the footer and the no-results message. Default "results". */
   noun?: string;
+  /** Enable row selection checkboxes (automatically enabled when `selectedKeys`, `onSelectedKeysChange`, or `bulkActions` is passed). */
+  selectable?: boolean;
+  selectedKeys?: string[];
+  defaultSelectedKeys?: string[];
+  onSelectedKeysChange?: (keys: string[]) => void;
+  selectionLabel?: (row: T) => string;
+  /** Bulk action bar shown above the table whenever 1 or more rows are selected. */
+  bulkActions?: (selectedKeys: string[], clearSelection: () => void) => ReactNode;
   /** Pager. Omit for lists that fit on one page. */
   footer?: ListFooterProps;
   className?: string;
@@ -79,9 +88,13 @@ export function ListPage<T>(props: ListPageProps<T>) {
   const [scope, rest] = splitScope(props);
   const {
     title, subtitle, breadcrumb, actions, filters = [], filterValues, defaultFilterValues = {}, onFilterValuesChange, toolbar, columns, rows, rowKey, caption, sort, onSortChange,
-    loading, refreshing, error, onRetry, status, statusContent, onSignIn, onRequestAccess, emptyState, noun = 'results', footer, className,
+    loading, refreshing, error, onRetry, status, statusContent, onSignIn, onRequestAccess, emptyState, noun = 'results',
+    selectable, selectedKeys, defaultSelectedKeys = [], onSelectedKeysChange, selectionLabel, bulkActions, footer, className,
   } = rest;
   const [values, setValues] = useControllableState<ListFilterValues>(filterValues, defaultFilterValues, onFilterValuesChange);
+  const hasSelection = Boolean(selectable || selectedKeys !== undefined || onSelectedKeysChange !== undefined || bulkActions !== undefined);
+  const [selected, setSelected] = useControllableState<string[]>(selectedKeys, defaultSelectedKeys, onSelectedKeysChange);
+  const clearSelection = () => setSelected([]);
   const set = (key: string, v: ListFilterValues[string]) => setValues({ ...values, [key]: v });
   const active = useMemo(() => filters.filter((f) => hasValue(values[f.key])), [filters, values]);
   const clearAll = () => setValues({});
@@ -175,6 +188,21 @@ export function ListPage<T>(props: ListPageProps<T>) {
         </div>
       )}
 
+      {hasSelection && selected.length > 0 && !blocked && !loading && !error && (
+        <div
+          role="region"
+          aria-label="Bulk actions"
+          className="xu-surface xu-enter xu:flex xu:flex-wrap xu:items-center xu:justify-between xu:gap-3 xu:rounded-xl xu:px-4 xu:py-2.5 xu:shadow-xu-sm"
+        >
+          <div className="xu:flex xu:items-center xu:gap-2 xu:text-sm">
+            <Badge variant="solid">{selected.length}</Badge>
+            <span className="xu:font-medium">selected</span>
+            <Button size="sm" variant="ghost" onClick={clearSelection}>Clear</Button>
+          </div>
+          {bulkActions && <div className="xu:flex xu:flex-wrap xu:items-center xu:gap-2">{bulkActions(selected, clearSelection)}</div>}
+        </div>
+      )}
+
       {status && statusMeta ? (
         <div className="xu-surface xu:rounded-2xl">
           <EmptyState
@@ -201,6 +229,10 @@ export function ListPage<T>(props: ListPageProps<T>) {
           refreshing={refreshing}
           error={error}
           onRetry={onRetry}
+          selectable={hasSelection}
+          selectedKeys={hasSelection ? selected : undefined}
+          onSelectedKeysChange={hasSelection ? setSelected : undefined}
+          selectionLabel={selectionLabel}
           empty={noResults ? (
             <EmptyState
               kind="no-results"

@@ -1,5 +1,7 @@
 import { useId, type ReactNode } from 'react';
+import { useControllableState } from '../../hooks';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
+import { Checkbox } from '../Checkbox/Checkbox';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { Skeleton } from '../Skeleton/Skeleton';
 
@@ -34,6 +36,13 @@ export interface TableProps<T> extends ScopeProps {
   empty?: ReactNode;
   sort?: SortState | null;
   onSortChange?: (sort: SortState) => void;
+  /** Show row selection checkboxes. Automatically enabled when `selectedKeys` or `onSelectedKeysChange` is passed. */
+  selectable?: boolean;
+  selectedKeys?: string[];
+  defaultSelectedKeys?: string[];
+  onSelectedKeysChange?: (keys: string[]) => void;
+  /** Accessible name helper for each row's checkbox, e.g. `(r) => r.name`. */
+  selectionLabel?: (row: T) => string;
   /** Rows become stacked cards below 640px. Default true. */
   stackOnMobile?: boolean;
   stickyHeader?: boolean;
@@ -47,9 +56,12 @@ export function Table<T>(props: TableProps<T>) {
   const [scope, rest] = splitScope(props);
   const {
     columns, rows, rowKey, caption, captionVisible, loading, refreshing, error, onRetry, empty,
-    sort, onSortChange, stackOnMobile = true, stickyHeader, className,
+    sort, onSortChange, selectable, selectedKeys, defaultSelectedKeys = [], onSelectedKeysChange, selectionLabel,
+    stackOnMobile = true, stickyHeader, className,
   } = rest;
   const id = useId();
+  const hasSelection = Boolean(selectable || selectedKeys !== undefined || onSelectedKeysChange !== undefined);
+  const [selected, setSelected] = useControllableState<string[]>(selectedKeys, defaultSelectedKeys, onSelectedKeysChange);
 
   if (error) {
     return (
@@ -73,6 +85,16 @@ export function Table<T>(props: TableProps<T>) {
   }
 
   const nextDirection = (key: string): SortState['direction'] => (sort?.key === key && sort.direction === 'asc' ? 'desc' : 'asc');
+  const visibleKeys = rows.map(rowKey);
+  const allSelected = visibleKeys.length > 0 && visibleKeys.every((k) => selected.includes(k));
+  const someSelected = !allSelected && visibleKeys.some((k) => selected.includes(k));
+  const toggleAll = () => {
+    if (allSelected) setSelected(selected.filter((k) => !visibleKeys.includes(k)));
+    else setSelected(Array.from(new Set([...selected, ...visibleKeys])));
+  };
+  const toggleRow = (k: string) => {
+    setSelected(selected.includes(k) ? selected.filter((x) => x !== k) : [...selected, k]);
+  };
 
   return (
     <div
@@ -90,6 +112,18 @@ export function Table<T>(props: TableProps<T>) {
         <caption className={cx(captionVisible ? 'xu:p-4 xu:text-left xu:text-base xu:font-semibold' : 'xu-sr-only')}>{caption}</caption>
         <thead className={cx(stickyHeader && 'xu:sticky xu:top-0 xu:z-10 xu:bg-surface')}>
           <tr className="xu:border-b xu:border-line">
+            {hasSelection && (
+              <th scope="col" className="xu:w-11 xu:px-4 xu:py-3 xu:text-left">
+                <Checkbox
+                  shape="square"
+                  aria-label="Select all visible rows"
+                  checked={allSelected}
+                  indeterminate={someSelected}
+                  disabled={loading || rows.length === 0}
+                  onChange={toggleAll}
+                />
+              </th>
+            )}
             {columns.map((c) => {
               const active = sort?.key === c.key;
               return (
@@ -120,6 +154,11 @@ export function Table<T>(props: TableProps<T>) {
           {loading
             ? Array.from({ length: 5 }, (_, r) => (
                 <tr key={`${id}-sk-${r}`} className="xu:border-b xu:border-line xu:last:border-0">
+                  {hasSelection && (
+                    <td data-label="Select" className="xu:w-11 xu:px-4 xu:py-3">
+                      <Skeleton shape="rect" height="1.25rem" width="1.25rem" />
+                    </td>
+                  )}
                   {columns.map((c) => (
                     <td key={c.key} data-label={typeof c.header === 'string' ? c.header : c.label} className={cx('xu:px-4 xu:py-3', c.hideBelow && hide[c.hideBelow])}>
                       <Skeleton shape="text" height="0.875rem" width={r % 2 ? '70%' : '90%'} />
@@ -127,19 +166,40 @@ export function Table<T>(props: TableProps<T>) {
                   ))}
                 </tr>
               ))
-            : rows.map((row) => (
-                <tr key={rowKey(row)} className="xu:border-b xu:border-line xu:last:border-0 xu:transition-colors xu:duration-150 xu:hover:bg-accent-soft/50">
-                  {columns.map((c) => (
-                    <td
-                      key={c.key}
-                      data-label={c.label ?? (typeof c.header === 'string' ? c.header : c.key)}
-                      className={cx('xu:px-4 xu:py-3', alignCls[c.align ?? 'left'], c.hideBelow && hide[c.hideBelow])}
-                    >
-                      {c.render ? c.render(row) : (row as Record<string, ReactNode>)[c.key]}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+            : rows.map((row) => {
+                const k = rowKey(row);
+                const isSelected = hasSelection && selected.includes(k);
+                return (
+                  <tr
+                    key={k}
+                    aria-selected={hasSelection ? isSelected : undefined}
+                    className={cx(
+                      'xu:border-b xu:border-line xu:last:border-0 xu:transition-colors xu:duration-150 xu:hover:bg-accent-soft/50',
+                      isSelected && 'xu:bg-accent-soft/45',
+                    )}
+                  >
+                    {hasSelection && (
+                      <td data-label="Select" className="xu:w-11 xu:px-4 xu:py-3" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          shape="square"
+                          aria-label={`Select ${selectionLabel ? selectionLabel(row) : k}`}
+                          checked={isSelected}
+                          onChange={() => toggleRow(k)}
+                        />
+                      </td>
+                    )}
+                    {columns.map((c) => (
+                      <td
+                        key={c.key}
+                        data-label={c.label ?? (typeof c.header === 'string' ? c.header : c.key)}
+                        className={cx('xu:px-4 xu:py-3', alignCls[c.align ?? 'left'], c.hideBelow && hide[c.hideBelow])}
+                      >
+                        {c.render ? c.render(row) : (row as Record<string, ReactNode>)[c.key]}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
         </tbody>
       </table>
     </div>

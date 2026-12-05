@@ -2,14 +2,23 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Portal } from '../ThemeProvider/ThemeProvider';
 import { cx } from '../../utils/scope';
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+  /** Close the toast when clicked. Default true. */
+  dismissOnClick?: boolean;
+}
+
 export interface ToastOptions {
   title: ReactNode;
   description?: ReactNode;
   status?: 'info' | 'success' | 'warning' | 'danger';
   /** ms before auto-dismiss. 0 keeps it until dismissed. Default 5000 (danger: 8000). */
   duration?: number;
-  /** e.g. { label: 'Undo', onClick } — makes reversible actions safe. */
-  action?: { label: string; onClick: () => void };
+  /** Primary inline action button (e.g. Undo or Refresh). */
+  action?: ToastAction;
+  /** Optional secondary inline action (e.g. View changes). */
+  secondaryAction?: ToastAction;
 }
 interface ToastItem extends ToastOptions { id: number }
 
@@ -61,14 +70,33 @@ function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
         <p className="xu:m-0 xu:font-semibold">{item.title}</p>
         {item.description && <p className="xu:m-0 xu:mt-0.5 xu:text-muted">{item.description}</p>}
       </div>
-      {item.action && (
-        <button
-          type="button"
-          onClick={() => { item.action?.onClick(); onDismiss(); }}
-          className="xu-focus xu:inline-flex xu:min-h-9 xu:items-center xu:rounded-md xu:px-2 xu:font-semibold xu:text-accent xu:hover:bg-accent-soft xu:pointer-coarse:min-h-11"
-        >
-          {item.action.label}
-        </button>
+      {(item.secondaryAction || item.action) && (
+        <div className="xu:flex xu:shrink-0 xu:items-center xu:gap-1">
+          {item.secondaryAction && (
+            <button
+              type="button"
+              onClick={() => {
+                item.secondaryAction?.onClick();
+                if (item.secondaryAction?.dismissOnClick !== false) onDismiss();
+              }}
+              className="xu-focus xu:inline-flex xu:min-h-8 xu:items-center xu:rounded-full xu:px-2.5 xu:text-xs xu:font-medium xu:text-muted xu:transition-colors xu:hover:bg-accent-soft xu:hover:text-fg xu:pointer-coarse:min-h-11"
+            >
+              {item.secondaryAction.label}
+            </button>
+          )}
+          {item.action && (
+            <button
+              type="button"
+              onClick={() => {
+                item.action?.onClick();
+                if (item.action?.dismissOnClick !== false) onDismiss();
+              }}
+              className="xu-focus xu:inline-flex xu:min-h-8 xu:items-center xu:rounded-full xu:bg-accent-soft xu:px-3 xu:text-xs xu:font-semibold xu:text-accent xu:transition-colors xu:hover:bg-accent-soft/80 xu:pointer-coarse:min-h-11"
+            >
+              {item.action.label}
+            </button>
+          )}
+        </div>
       )}
       <button
         type="button"

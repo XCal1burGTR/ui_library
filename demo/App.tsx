@@ -1,13 +1,14 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  ACCENTS, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardTitle,
+  ACCENTS, Alert, Avatar, AvatarGroup, Badge, Banner, Breadcrumb, Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardTitle, Changelog,
   Checkbox, CheckboxGroup, Combobox, Container, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, TimePicker, TimeRangePicker, Dialog, Drawer, EmptyState, FormField, Grid, Input, Navbar, Pagination,
   Radio, RadioGroup, Select, Sidebar, Skeleton, SkeletonText, Stack, Switch, Tab, TabList, TabPanel, Table, Tabs, Textarea,
   Accordion, Chip, Divider, DropdownMenu, FileUpload, OtpInput, Popover, Progress, Rating, SegmentedControl, Slider, Spinner, Stepper,
-  PasswordInput, SearchInput, NumberInput, TagsInput, MultiSelect, Heading, Text, Link, Kbd, Code,
+  PasswordInput, SearchInput, NumberInput, TagsInput, PhoneInput, CurrencyInput, MultiSelect, Heading, Text, Link, Kbd, Code,
   StatCard, Timeline, Image, CircularProgress, CopyButton, ConfirmDialog, Collapsible, ScrollArea,
-  Toggle, ToggleGroup, ToggleGroupItem, Tooltip, useTheme, useToast, type Accent, type Mode, type SortState,
+  Toggle, ToggleGroup, ToggleGroupItem, Tooltip, useTheme, useToast, useVersionCheck, type Accent, type Mode, type SortState, type VersionManifest,
 } from '../src';
+import changelogMd from '../CHANGELOG.md?raw';
 import { BlocksDemo } from './Blocks';
 
 const swatch: Record<Accent, string> = {
@@ -23,6 +24,9 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
     </section>
   );
 }
+
+const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.2.0';
+const APP_BUILD_ID = typeof __XU_BUILD_ID__ !== 'undefined' ? __XU_BUILD_ID__ : 'dev';
 
 /* ---------------- theme toolbar ---------------- */
 function ThemeControls() {
@@ -97,6 +101,54 @@ export function App() {
   const [dtRange, setDtRange] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [bio, setBio] = useState('');
   const [username, setUsername] = useState('xtremisx');
+  const [showBanner, setShowBanner] = useState(true);
+  const [showPaidAlert, setShowPaidAlert] = useState(true);
+  const [changelogOpen, setChangelogOpen] = useState(false);
+  const simulatedUpdate = useRef<VersionManifest | null>(null);
+
+  const fetchVersionManifest = useCallback(async (): Promise<VersionManifest | null> => {
+    if (simulatedUpdate.current) return simulatedUpdate.current;
+    const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as VersionManifest;
+  }, []);
+
+  const versionCheck = useVersionCheck({
+    currentVersion: APP_VERSION,
+    currentBuildId: APP_BUILD_ID,
+    fetcher: fetchVersionManifest,
+    onRefresh: () => {
+      if (simulatedUpdate.current) {
+        simulatedUpdate.current = null;
+        versionCheck.dismissUpdate();
+        toast.toast({ title: `Reloaded v${APP_VERSION}`, description: 'Preview simulation cleared (in production this reloads the page).', status: 'success' });
+        return;
+      }
+      window.location.reload();
+    },
+  });
+
+  const simulateDeploy = () => {
+    const nextPatch = APP_VERSION.replace(/(\d+)$/, (n) => String(Number(n) + 1));
+    simulatedUpdate.current = {
+      version: nextPatch,
+      buildId: `deploy-${Date.now().toString(36)}`,
+      builtAt: new Date().toISOString(),
+      summary: 'New components and subtle deploy refresh prompt ready.',
+      latestRelease: {
+        version: nextPatch,
+        date: new Date().toISOString().slice(0, 10),
+        changes: [
+          { category: 'Added', text: 'Simulated remote deployment manifest detected by `useVersionCheck`.' },
+          { category: 'Improved', text: 'Toast displays one-click `Refresh` and `Changes` actions.' },
+        ],
+      },
+    };
+    void versionCheck.checkNow();
+  };
 
   useEffect(() => {
     const t = setTimeout(() => setSlow(false), 1500);
@@ -138,7 +190,17 @@ export function App() {
             { label: 'Navigation', href: '#navigation' },
             { label: 'Blocks', href: '#blocks' },
           ]}
-          actions={<Badge variant="soft" dot>v0.1</Badge>}
+          actions={(
+            <Changelog
+              currentVersion={APP_VERSION}
+              currentBuildId={APP_BUILD_ID}
+              markdown={changelogMd}
+              storageKey="xtremisx-ui-last-seen-version"
+              versionCheck={versionCheck}
+              open={changelogOpen}
+              onOpenChange={setChangelogOpen}
+            />
+          )}
         />
 
         <Container size="lg" style={{ paddingTop: '1.5rem', paddingBottom: '5rem' }}>
@@ -342,6 +404,8 @@ export function App() {
                         <FormField label="Tags" hint="Enter or comma adds. Backspace removes.">
                           <TagsInput value={tags} onValueChange={setTags} max={5} validate={(t) => (t.length > 16 ? 'Keep tags under 16 characters.' : undefined)} />
                         </FormField>
+                        <FormField label="Phone"><PhoneInput /></FormField>
+                        <FormField label="Consultation fee"><CurrencyInput defaultValue={750} /></FormField>
                         <FormField label="Teams"><MultiSelect searchable selectAll value={teams} onValueChange={setTeams} options={[{ value: 'eng', label: 'Engineering' }, { value: 'des', label: 'Design' }, { value: 'pm', label: 'Product' }, { value: 'ops', label: 'Operations' }, { value: 'fin', label: 'Finance' }]} /></FormField>
                       </Stack>
                     </CardBody>
@@ -435,10 +499,15 @@ export function App() {
               />
             </Section>
 
-            <Section id="feedback" title="Feedback" lead="Alerts, toasts, dialogs and drawers. Errors say what happened and how to fix it. Dialogs are full-width bottom sheets on phones.">
+            <Section id="feedback" title="Feedback" lead="Banners, alerts, toasts, dialogs and drawers. Errors say what happened and how to fix it. Dialogs are full-width bottom sheets on phones.">
               <Stack gap={4}>
+                {showBanner && (
+                  <Banner status="warning" title="Read-only window" action={<Button size="sm" variant="outline" onClick={() => toast.toast({ title: 'Billing window: Sunday 02:00–03:00 IST', status: 'info' })}>Details</Button>} onDismiss={() => setShowBanner(false)}>Billing maintenance runs Sunday 02:00–03:00 IST.</Banner>
+                )}
                 <Alert status="info" title="Heads up">Scheduled maintenance on Sunday at 02:00 IST.</Alert>
-                <Alert status="success" title="Payment received" onDismiss={() => undefined}>Receipt sent to your email.</Alert>
+                {showPaidAlert && (
+                  <Alert status="success" title="Payment received" onDismiss={() => setShowPaidAlert(false)}>Receipt sent to your email.</Alert>
+                )}
                 <Alert status="warning" title="Storage almost full">You have used 92% of your plan.</Alert>
                 <Alert status="danger" title="Couldn't save your changes" action={<><Button size="sm" danger>Try again</Button><Button size="sm" variant="ghost">Contact support</Button></>}>
                   We lost the connection. Your edits are kept on this device. Reference: ERR-4821.
@@ -449,6 +518,8 @@ export function App() {
                   <Button onClick={() => setDialog(true)}>Open dialog</Button>
                   <Button variant="soft" onClick={() => setConfirm(true)}>Delete confirmation</Button>
                   <Button variant="ghost" onClick={() => setDrawer(true)}>Open drawer</Button>
+                  <Button variant="outline" onClick={() => setChangelogOpen(true)}>Changelog</Button>
+                  <Button variant="soft" onClick={simulateDeploy}>Simulate new deploy</Button>
                 </Stack>
               </Stack>
               <Dialog open={dialog} onOpenChange={setDialog} title="Invite a teammate" description="They'll get an email with a link to join." footer={<><Button variant="ghost" onClick={() => setDialog(false)}>Cancel</Button><Button onClick={() => { setDialog(false); toast.toast({ title: 'Invite sent', status: 'success' }); }}>Send invite</Button></>}>
@@ -468,7 +539,12 @@ export function App() {
                 </Card>
                 <Card variant="accent">
                   <CardHeader><CardTitle>Accent card</CardTitle><CardDescription>Tinted with the current accent.</CardDescription></CardHeader>
-                  <CardBody><Stack direction="row" gap={3} align="center"><Avatar name="Aarav Mehta" status="online" /><Avatar name="Diya Shah" status="away" /><Avatar name="Kabir Rao" src="/missing.png" status="busy" size="lg" /><Avatar name="Zoe" size="sm" /></Stack></CardBody>
+                  <CardBody>
+                    <Stack gap={3}>
+                      <Stack direction="row" gap={3} align="center"><Avatar name="Aarav Mehta" status="online" /><Avatar name="Diya Shah" status="away" /><Avatar name="Kabir Rao" src="/missing.png" status="busy" size="lg" /><Avatar name="Zoe" size="sm" /></Stack>
+                      <AvatarGroup label="Care team" max={4} size="sm" items={[{ name: 'Aarav Mehta' }, { name: 'Diya Shah' }, { name: 'Kabir Rao' }, { name: 'Meera Iyer' }, { name: 'Rohan Das' }, { name: 'Sana Khan' }]} />
+                    </Stack>
+                  </CardBody>
                 </Card>
                 <Card variant="outlined" mode="dark">
                   <CardHeader><CardTitle>Always dark</CardTitle><CardDescription>mode="dark" on a single component.</CardDescription></CardHeader>

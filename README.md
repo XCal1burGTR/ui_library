@@ -147,15 +147,15 @@ import { ThemeProvider, Button } from 'xtremisx-ui';
 
 **Theme:** `ThemeProvider`, `useTheme`
 **Core:** `Button`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`/`RadioGroup`, `Switch`, `Card`, `Badge`,
-`Avatar`, `Alert`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`
-**Data and layout:** `Table`, `Pagination`, `Skeleton`, `EmptyState`, `Container`, `Stack`, `Grid`, `Drawer`
-**Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `Breadcrumb`, `Sidebar`
+`Avatar`, `AvatarGroup`, `Alert`, `Banner`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`
+**Data and layout:** `Table`, `Pagination`, `Skeleton`, `EmptyState`, `DescriptionList`, `Container`, `Stack`, `Grid`, `Drawer`
+**Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `Breadcrumb`, `Sidebar`, `Wizard`
 **Date and time:** `DatePicker`, `TimePicker`, `TimeRangePicker`, `DateTimePicker`, `DateRangePicker`, `DateTimeRangePicker`, `Calendar`, `TimeClock`, `TimeColumns`
-**Inputs:** `PasswordInput`, `SearchInput`, `NumberInput`, `TagsInput`, `MultiSelect`, `CheckboxGroup` (multi-check, select all, max), `OtpInput`, `Slider`, `FileUpload`
+**Inputs:** `PasswordInput`, `SearchInput`, `NumberInput`, `PhoneInput`, `CurrencyInput`, `TagsInput`, `MultiSelect`, `CheckboxGroup` (multi-check, select all, max), `OtpInput`, `Slider`, `FileUpload`
 **Controls:** `Toggle`, `ToggleGroup`, `SegmentedControl`, `Switch` (ON/OFF), `Rating`, `Stepper`, `Chip`
 **Display and feedback:** `Heading`, `Text`, `Link`, `Kbd`, `Code`, `StatCard`, `Timeline`, `Image`, `Spinner`, `Progress`, `CircularProgress`,
 `Accordion`, `Collapsible`, `Popover`, `DropdownMenu`, `Divider`
-**Utilities:** `CopyButton`, `ConfirmDialog`, `ScrollArea`
+**Utilities:** `Action`/`RowActions`, `Changelog`/`useVersionCheck`, `CopyButton`, `ConfirmDialog`, `ScrollArea`
 **Page and form blocks:** `ListPage`, `ListFooter`, `PageHeader`, `FormGrid`/`FormGridItem`/`FormSection`, `SectionCard`, `FormDrawer`, `ChoiceCards`,
 `ChipChoice`, `RepeatableList`, `CommandPalette`, `PhotoCapture`, `ChangeList`, `SummaryCard`
 
@@ -194,9 +194,9 @@ Blocked days and times are shown struck through and can't be picked. The standal
 ### State and accessibility defaults
 `FormField` wires label, hint and error with ids (`aria-describedby`, `aria-invalid`). `Button` has `loading`
 (keeps its width, sets `aria-busy`). `Skeleton` waits 300 ms and is still under reduced motion.
-`EmptyState` covers empty, no-results, error, offline and denied. `Toast` uses one polite live region
+`EmptyState` covers `empty`, `no-results`, `error`, `offline`, `denied`, and `session-expired`. `Toast` uses one polite live region
 (errors use `role="alert"`). `Dialog` and `Drawer` use native `<dialog>` for focus trap, Escape and focus
-return. `Combobox` follows the ARIA 1.2 pattern. All animation respects `prefers-reduced-motion`.
+return. `DropdownMenu` and `Popover` portal out of scrolling/overflowing containers (`closest('dialog') ?? document.body`). `Combobox` follows the ARIA 1.2 pattern. Date and time pickers default to a 24-hour clock (`hour12` opt-in). All animation respects `prefers-reduced-motion`.
 
 ---
 

@@ -12,7 +12,10 @@
  * a light page re-themes just that button.
  */
 @layer xu-tokens {
-  :root {
+  :root,
+  [data-xu-theme="light"],
+  [data-xu-theme="dark"],
+  [data-xu-theme="system"] {
     /* Studio neutrals: warm alabaster paper in light, true matte carbon in dark */
     --xu-bg: light-dark(#f8f8f7, #0b0b0c);
     --xu-surface: light-dark(#ffffff, #131315);
@@ -75,6 +78,12 @@
   }
 
   /* Re-specify inherited color properties when color-scheme flips on nested scopes so light-dark() re-evaluates. */
+  :root,
+  [data-xu-theme="system"] {
+    color-scheme: light dark;
+    color: var(--xu-fg);
+    accent-color: var(--xu-accent);
+  }
   [data-xu-theme="light"] {
     color-scheme: light;
     color: var(--xu-fg);
@@ -85,14 +94,9 @@
     color: var(--xu-fg);
     accent-color: var(--xu-accent);
   }
-  [data-xu-theme="system"],
-  :root {
-    color-scheme: light dark;
-    color: var(--xu-fg);
-    accent-color: var(--xu-accent);
-  }
 
-  [data-xu-glass="true"] {
+  [data-xu-glass="true"],
+  [data-xu-glass="true"] [data-xu-theme] {
     --xu-s-bg: var(--xu-glass-bg);
     --xu-s-border: var(--xu-glass-border);
     --xu-s-field: var(--xu-glass-field);
@@ -100,7 +104,9 @@
     --xu-s-blur: 26px;
     --xu-s-sat: 175%;
   }
-  [data-xu-glass="false"] {
+  [data-xu-glass="false"],
+  [data-xu-glass="true"] [data-xu-glass="false"],
+  [data-xu-glass="false"] [data-xu-theme] {
     --xu-s-bg: var(--xu-surface);
     --xu-s-border: var(--xu-border);
     --xu-s-field: var(--xu-field);

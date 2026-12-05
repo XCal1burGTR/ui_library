@@ -292,3 +292,171 @@ export function TagsInput(props: TagsInputProps) {
     </div>
   );
 }
+
+/* ---------------- PhoneInput ---------------- */
+export interface CountryCodeOption { code: string; label: string }
+const DEFAULT_CODES: CountryCodeOption[] = [
+  { code: '+91', label: 'IN +91' },
+  { code: '+1', label: 'US +1' },
+  { code: '+44', label: 'UK +44' },
+  { code: '+971', label: 'AE +971' },
+  { code: '+65', label: 'SG +65' },
+  { code: '+61', label: 'AU +61' },
+];
+
+export interface PhoneInputProps extends ScopeProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  countryCode?: string;
+  defaultCountryCode?: string;
+  onCountryCodeChange?: (code: string) => void;
+  countryCodes?: CountryCodeOption[];
+  size?: 'sm' | 'md' | 'lg';
+  disabled?: boolean;
+  invalid?: boolean;
+  success?: boolean;
+  required?: boolean;
+  id?: string;
+  name?: string;
+  placeholder?: string;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+  className?: string;
+}
+
+/** Phone number input with country code selector and digits formatting. */
+export function PhoneInput(props: PhoneInputProps) {
+  const [scope, rest] = splitScope(props);
+  const {
+    value, defaultValue = '', onValueChange, countryCode, defaultCountryCode = '+91', onCountryCodeChange,
+    countryCodes = DEFAULT_CODES, size = 'md', name, placeholder = '98200 11111', className,
+  } = rest;
+  const { invalid, success, ...field } = useFieldProps(rest);
+  const [code, setCode] = useControllableState(countryCode, defaultCountryCode, onCountryCodeChange);
+  const [num, setNum] = useControllableState(value, defaultValue, onValueChange);
+
+  return (
+    <div {...scopeAttrs(scope)} className={cx('xu:w-full', className)}>
+      <div className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:items-center xu:gap-1 xu:overflow-hidden xu:px-0 xu:py-0 xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
+        <select
+          aria-label="Country calling code"
+          disabled={field.disabled}
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          className="xu-focus xu:h-full xu:cursor-pointer xu:border-0 xu:border-r xu:border-line xu:bg-transparent xu:pl-3 xu:pr-2 xu:text-xs xu:font-semibold xu:text-fg xu:outline-none"
+        >
+          {countryCodes.map((c) => (
+            <option key={c.code} value={c.code}>{c.label}</option>
+          ))}
+        </select>
+        <input
+          {...field}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder={placeholder}
+          value={num}
+          onChange={(e) => setNum(e.target.value.replace(/[^\d\s-]/g, ''))}
+          className="xu:min-w-0 xu:flex-1 xu:bg-transparent xu:px-3 xu:tabular-nums xu:text-fg xu:outline-none xu:placeholder:text-muted"
+        />
+        {(invalid || success) && (
+          <span className="xu:pr-3"><StatusIcon invalid={invalid} success={success} /></span>
+        )}
+      </div>
+      {name && <input type="hidden" name={name} value={num ? `${code} ${num}` : ''} />}
+    </div>
+  );
+}
+
+/* ---------------- CurrencyInput ---------------- */
+export interface CurrencyInputProps extends ScopeProps {
+  value?: number | null;
+  defaultValue?: number | null;
+  onValueChange?: (value: number | null) => void;
+  /** Currency symbol shown in the prefix slot. Default `"₹"`. */
+  symbol?: string;
+  /** BCP 47 locale for grouping formatting on blur. Default `"en-IN"`. */
+  locale?: string;
+  decimals?: number;
+  min?: number;
+  max?: number;
+  size?: 'sm' | 'md' | 'lg';
+  disabled?: boolean;
+  invalid?: boolean;
+  success?: boolean;
+  required?: boolean;
+  id?: string;
+  name?: string;
+  placeholder?: string;
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+  className?: string;
+}
+
+/** Monetary input with currency prefix, raw editing while focused, and locale-grouped formatting on blur. */
+export function CurrencyInput(props: CurrencyInputProps) {
+  const [scope, rest] = splitScope(props);
+  const {
+    value, defaultValue = null, onValueChange, symbol = '₹', locale = 'en-IN', decimals = 2,
+    min = 0, max, size = 'md', name, placeholder = '0.00', className,
+  } = rest;
+  const { invalid, success, ...field } = useFieldProps(rest);
+  const [amount, setAmount] = useControllableState<number | null>(value, defaultValue, onValueChange);
+  const fmt = (n: number | null) =>
+    n === null
+      ? ''
+      : new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(n);
+
+  const [text, setText] = useState(() => fmt(amount));
+  const editing = useRef(false);
+  useEffect(() => {
+    if (!editing.current) setText(fmt(amount));
+  }, [amount, locale, decimals]);
+
+  const clamp = (n: number) => {
+    const lo = min ?? -Infinity;
+    const hi = max ?? Infinity;
+    return Math.min(hi, Math.max(lo, Number(n.toFixed(decimals))));
+  };
+
+  const commit = (raw: string) => {
+    editing.current = false;
+    const cleaned = raw.replace(/,/g, '').trim();
+    if (!cleaned) { setAmount(null); setText(''); return; }
+    const parsed = Number(cleaned);
+    if (Number.isNaN(parsed)) { setAmount(null); setText(''); return; }
+    const next = clamp(parsed);
+    setAmount(next);
+    setText(fmt(next));
+  };
+
+  return (
+    <div {...scopeAttrs(scope)} className={cx('xu:w-full', className)}>
+      <div className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:items-center xu:overflow-hidden xu:px-0 xu:py-0 xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
+        <span aria-hidden="true" className="xu:flex xu:h-full xu:items-center xu:border-r xu:border-line xu:bg-surface-2/60 xu:px-3 xu:text-sm xu:font-semibold xu:text-muted">
+          {symbol}
+        </span>
+        <input
+          {...field}
+          type="text"
+          inputMode="decimal"
+          placeholder={placeholder}
+          value={text}
+          onFocus={() => {
+            editing.current = true;
+            setText(amount === null ? '' : String(amount));
+          }}
+          onChange={(e) => setText(e.target.value.replace(/[^\d.,-]/g, ''))}
+          onBlur={(e) => commit(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') commit(text); }}
+          className="xu:min-w-0 xu:flex-1 xu:bg-transparent xu:px-3 xu:tabular-nums xu:text-fg xu:outline-none xu:placeholder:text-muted"
+        />
+        {(invalid || success) && (
+          <span className="xu:pr-3"><StatusIcon invalid={invalid} success={success} /></span>
+        )}
+      </div>
+      {name && <input type="hidden" name={name} value={amount ?? ''} />}
+    </div>
+  );
+}
