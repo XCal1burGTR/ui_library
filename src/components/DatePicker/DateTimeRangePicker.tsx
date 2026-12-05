@@ -41,7 +41,7 @@ const EMPTY: DateTimeRange = { start: null, end: null };
 export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue = EMPTY, onValueChange, onValidityChange, minDays, maxDays, hour12, minuteStep, locale, placeholder = 'Select start and end', size = 'md', name, className,
+    value, defaultValue = EMPTY, onValueChange, onValidityChange, minDays, maxDays, hour12 = false, minuteStep, locale, placeholder = 'Select start and end', size = 'md', name, className,
     min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today, minTime, maxTime, afterTime, beforeTime, disabledTimes, now,
   } = rest;
   const rules = { min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today, minTime, maxTime, afterTime, beforeTime, disabledTimes, now };

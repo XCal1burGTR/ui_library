@@ -22,6 +22,8 @@ export interface RepeatableListProps<T> extends ScopeProps {
   renderRow: (item: T, api: RepeatableRowApi<T>) => ReactNode;
   /** Row heading. A string gets the number added: "Document" → "Document 2". */
   rowTitle?: string | ((item: T, index: number) => ReactNode);
+  /** Per-row header slot rendered beside the row title and before Remove (e.g. "Primary" toggle or badge). */
+  rowHeader?: (item: T, api: RepeatableRowApi<T>) => ReactNode;
   /** Return true when the row has data: removing it then asks first. Default: always ask nothing. */
   isFilled?: (item: T) => boolean;
   min?: number;
@@ -46,7 +48,7 @@ const nextKey = () => `r${++uid}`;
 /** Add / remove / clear rows with a max, per-row titles, and a confirmation before dropping a row that has data. */
 export function RepeatableList<T>(props: RepeatableListProps<T>) {
   const [scope, rest] = splitScope(props);
-  const { legend, value, defaultValue = [], onValueChange, createItem, renderRow, rowTitle, isFilled, min = 0, max, addLabel = 'Add another', emptyText = 'Nothing added yet.', clearable, error, hint, disabled, noun = 'row', className } = rest;
+  const { legend, value, defaultValue = [], onValueChange, createItem, renderRow, rowTitle, rowHeader, isFilled, min = 0, max, addLabel = 'Add another', emptyText = 'Nothing added yet.', clearable, error, hint, disabled, noun = 'row', className } = rest;
   const [rows, setRows] = useControllableState<T[]>(value, defaultValue, onValueChange);
   // Stable keys, so inputs keep their state when an earlier row is removed.
   const keys = useRef<string[]>([]);
@@ -94,26 +96,36 @@ export function RepeatableList<T>(props: RepeatableListProps<T>) {
         <p className="xu:m-0 xu:rounded-xl xu:border xu:border-dashed xu:border-line xu:p-4 xu:text-center xu:text-sm xu:text-muted">{emptyText}</p>
       ) : (
         <ol ref={listRef} className="xu:m-0 xu:flex xu:list-none xu:flex-col xu:gap-3 xu:p-0">
-          {rows.map((item, i) => (
-            <li key={keys.current[i]} className={cx('xu-surface xu:rounded-2xl xu:border xu:p-4', error ? 'xu:border-danger' : 'xu:border-line')}>
-              <div className="xu:mb-3 xu:flex xu:items-center xu:justify-between xu:gap-2">
-                <h4 className="xu:m-0 xu:min-w-0 xu:truncate xu:text-sm xu:font-semibold">{title(item, i)}</h4>
-                <Button
-                  type="button"
-                  data-xu-row-action
-                  size="sm"
-                  variant="ghost"
-                  danger
-                  disabled={atMin || disabled}
-                  aria-label={`Remove ${typeof rowTitle === 'string' ? rowTitle : noun} ${i + 1}`}
-                  onClick={() => askRemove(i)}
-                >
-                  Remove
-                </Button>
-              </div>
-              {renderRow(item, { index: i, update: (next) => setRows(rows.map((r, j) => (j === i ? next : r))), remove: () => askRemove(i) })}
-            </li>
-          ))}
+          {rows.map((item, i) => {
+            const api: RepeatableRowApi<T> = {
+              index: i,
+              update: (next) => setRows(rows.map((r, j) => (j === i ? next : r))),
+              remove: () => askRemove(i),
+            };
+            return (
+              <li key={keys.current[i]} className={cx('xu-surface xu:rounded-2xl xu:border xu:p-4', error ? 'xu:border-danger' : 'xu:border-line')}>
+                <div className="xu:mb-3 xu:flex xu:flex-wrap xu:items-center xu:justify-between xu:gap-2">
+                  <h4 className="xu:m-0 xu:min-w-0 xu:truncate xu:text-sm xu:font-semibold">{title(item, i)}</h4>
+                  <div className="xu:ml-auto xu:flex xu:flex-wrap xu:items-center xu:gap-2">
+                    {rowHeader?.(item, api)}
+                    <Button
+                      type="button"
+                      data-xu-row-action
+                      size="sm"
+                      variant="ghost"
+                      danger
+                      disabled={atMin || disabled}
+                      aria-label={`Remove ${typeof rowTitle === 'string' ? rowTitle : noun} ${i + 1}`}
+                      onClick={() => askRemove(i)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+                {renderRow(item, api)}
+              </li>
+            );
+          })}
         </ol>
       )}
 

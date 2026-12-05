@@ -118,14 +118,16 @@ export interface SegmentedControlProps extends Omit<HTMLAttributes<HTMLDivElemen
   'aria-label': string;
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
+  /** Allow clicking the active option again to clear the selection (`""`). */
+  clearable?: boolean;
   name?: string;
 }
 
-/** Pick exactly one of a few views (Day / Week / Month). Native radios: arrow keys work for free. */
+/** Pick one (or none when `clearable`) of a few views (Day / Week / Month). Native radios: arrow keys work for free. */
 export function SegmentedControl(props: SegmentedControlProps) {
   const [scope, rest] = splitScope(props);
-  const { options, value, defaultValue, onValueChange, size = 'md', fullWidth, name, className, ...native } = rest;
-  const [current, setCurrent] = useControllableState(value, defaultValue ?? options[0]?.value ?? '', onValueChange);
+  const { options, value, defaultValue, onValueChange, size = 'md', fullWidth, clearable, name, className, ...native } = rest;
+  const [current, setCurrent] = useControllableState(value, defaultValue ?? (clearable ? '' : (options[0]?.value ?? '')), onValueChange);
   const autoName = useId();
   const group = name ?? `seg-${autoName}`;
   const ref = useRef<HTMLDivElement>(null);
@@ -171,7 +173,16 @@ export function SegmentedControl(props: SegmentedControlProps) {
               active ? cx('xu:text-fg', !ind && 'xu:bg-surface xu:shadow-xu-sm') : 'xu:text-muted xu:hover:text-fg',
             )}
           >
-            <input type="radio" name={group} value={o.value} checked={active} disabled={o.disabled} onChange={() => setCurrent(o.value)} className="xu-sr-only" />
+            <input
+              type="radio"
+              name={group}
+              value={o.value}
+              checked={active}
+              disabled={o.disabled}
+              onChange={() => setCurrent(o.value)}
+              onClick={() => { if (clearable && active && !o.disabled) setCurrent(''); }}
+              className="xu-sr-only"
+            />
             {o.label}
           </label>
         );

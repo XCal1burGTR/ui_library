@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useControllableState } from '../../hooks';
-import { formatTime, isTimeDisabled, localeUses12h, nowOf, parseTimeInput, timeFormatHint, timeViolation, type TimeRules } from '../../utils/date';
+import { formatTime, isTimeDisabled, nowOf, parseTimeInput, timeFormatHint, timeViolation, type TimeRules } from '../../utils/date';
 import { splitScope, type ScopeProps } from '../../utils/scope';
 import { Button } from '../Button/Button';
 import { PickerShell, useReportValidity } from '../DatePicker/PickerShell';
@@ -38,7 +38,7 @@ export interface TimePickerProps extends ScopeProps, TimeRules {
 export function TimePicker(props: TimePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12, minuteStep, locale, placeholder, size = 'md', showNow = true, clearable, name, className,
+    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12 = false, minuteStep, locale, placeholder, size = 'md', showNow = true, clearable, name, className,
     minTime, maxTime, afterTime, beforeTime, disabledTimes, now,
   } = rest;
   const rules: TimeRules = { minTime, maxTime, afterTime, beforeTime, disabledTimes, now };
@@ -66,7 +66,7 @@ export function TimePicker(props: TimePickerProps) {
         onCommit: (text) => {
           if (!text) { setTime(null); setTypeError(null); return true; }
           const t = parseTimeInput(text);
-          if (!t) { setTypeError(`Enter a time like ${(hour12 ?? localeUses12h(locale)) ? '9:30 AM' : '09:30'}.`); return false; }
+          if (!t) { setTypeError(`Enter a time like ${hour12 ? '9:30 AM' : '09:30'}.`); return false; }
           setTypeError(null);
           setTime(t);
           return true;

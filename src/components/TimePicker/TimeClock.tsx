@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { isTimeDisabled, localeUses12h, parseTime, toTime, type TimeRules } from '../../utils/date';
+import { isTimeDisabled, parseTime, toTime, type TimeRules } from '../../utils/date';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
 export interface TimeClockProps extends ScopeProps, TimeRules {
   /** 24h `HH:mm` or null. */
   value?: string | null;
   onChange?: (value: string) => void;
-  /** Force 12h (AM/PM) or 24h. Defaults to the locale's habit. */
+  /** Use 12h (AM/PM) or 24h. Default false (24-hour clock). */
   hour12?: boolean;
   /** Minutes between choices: 1 (any minute, default), 5, 10, 15, 30. Dragging the hand snaps to this. */
   minuteStep?: number;
@@ -36,8 +36,8 @@ const two = (n: number) => String(n).padStart(2, '0');
  */
 export function TimeClock(props: TimeClockProps) {
   const [scope, rest] = splitScope(props);
-  const { value, onChange, hour12, minuteStep = 1, locale, label = 'Time', size = 'md', className, ...rules } = rest;
-  const use12 = hour12 ?? localeUses12h(locale);
+  const { value, onChange, hour12 = false, minuteStep = 1, locale, label = 'Time', size = 'md', className, ...rules } = rest;
+  const use12 = hour12;
   const t = parseTime(value);
   const base = t ?? { h: 9, m: 0 };
   const [mode, setMode] = useState<'hour' | 'minute'>('hour');

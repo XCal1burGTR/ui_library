@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
-import { isTimeDisabled, localeUses12h, parseTime, toTime, type TimeRules } from '../../utils/date';
+import { isTimeDisabled, parseTime, toTime, type TimeRules } from '../../utils/date';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
 export interface TimeColumnsProps extends ScopeProps, TimeRules {
@@ -69,8 +69,8 @@ function Column({ label, items, selected, onPick }: { label: string; items: Item
 /** Hour / minute (/ AM-PM) columns. Times that break a rule (min/max/after/before/disabledTimes) are shown struck through. */
 export function TimeColumns(props: TimeColumnsProps) {
   const [scope, rest] = splitScope(props);
-  const { value, onChange, hour12, minuteStep = 5, locale, label = 'Time', className, ...rules } = rest;
-  const use12 = hour12 ?? localeUses12h(locale);
+  const { value, onChange, hour12 = false, minuteStep = 5, locale, label = 'Time', className, ...rules } = rest;
+  const use12 = hour12;
   const t = parseTime(value);
   const base = t ?? { h: 9, m: 0 };
 

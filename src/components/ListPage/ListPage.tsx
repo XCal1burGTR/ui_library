@@ -50,6 +50,14 @@ export interface ListPageProps<T> extends ScopeProps {
   /** The load failed. Shown instead of the table, with "Try again" when `onRetry` is given. */
   error?: ReactNode;
   onRetry?: () => void;
+  /** Non-data blocking state shown instead of the table (`offline`, `denied`, `session-expired`). */
+  status?: 'offline' | 'denied' | 'session-expired';
+  /** Customise copy or action buttons for the active `status` state. */
+  statusContent?: { title?: ReactNode; description?: ReactNode; action?: ReactNode; secondaryAction?: ReactNode };
+  /** Callback for the default "Sign in again" button when `status="session-expired"`. */
+  onSignIn?: () => void;
+  /** Callback for the default "Request access" button when `status="denied"`. */
+  onRequestAccess?: () => void;
   /** There is no data at all yet (no filters applied): the empty state, with your call to action. */
   emptyState?: { title?: ReactNode; description?: ReactNode; action?: ReactNode };
   /** Row count wording for the footer and the no-results message. Default "results". */
@@ -71,7 +79,7 @@ export function ListPage<T>(props: ListPageProps<T>) {
   const [scope, rest] = splitScope(props);
   const {
     title, subtitle, breadcrumb, actions, filters = [], filterValues, defaultFilterValues = {}, onFilterValuesChange, toolbar, columns, rows, rowKey, caption, sort, onSortChange,
-    loading, refreshing, error, onRetry, emptyState, noun = 'results', footer, className,
+    loading, refreshing, error, onRetry, status, statusContent, onSignIn, onRequestAccess, emptyState, noun = 'results', footer, className,
   } = rest;
   const [values, setValues] = useControllableState<ListFilterValues>(filterValues, defaultFilterValues, onFilterValuesChange);
   const set = (key: string, v: ListFilterValues[string]) => setValues({ ...values, [key]: v });
@@ -94,15 +102,36 @@ export function ListPage<T>(props: ListPageProps<T>) {
   };
 
   const filtering = active.length > 0;
-  const nothingYet = !loading && !error && rows.length === 0 && !filtering;
-  const noResults = !loading && !error && rows.length === 0 && filtering;
+  const blocked = Boolean(status);
+  const nothingYet = !blocked && !loading && !error && rows.length === 0 && !filtering;
+  const noResults = !blocked && !loading && !error && rows.length === 0 && filtering;
   const tableCaption = caption ?? (typeof title === 'string' ? title : 'List');
+
+  const statusMeta = status === 'offline'
+    ? {
+        title: 'You’re offline',
+        description: `Check your internet connection and try loading ${noun} again.`,
+        action: onRetry ? <Button onClick={onRetry}>Try again</Button> : undefined,
+      }
+    : status === 'denied'
+      ? {
+          title: 'Permission denied',
+          description: `You don’t have access to view these ${noun}. Ask an administrator for permission.`,
+          action: onRequestAccess ? <Button variant="soft" onClick={onRequestAccess}>Request access</Button> : onRetry ? <Button variant="outline" onClick={onRetry}>Try again</Button> : undefined,
+        }
+      : status === 'session-expired'
+        ? {
+            title: 'Session expired',
+            description: `Your session has timed out. Sign in again to continue viewing ${noun}.`,
+            action: onSignIn ? <Button onClick={onSignIn}>Sign in again</Button> : onRetry ? <Button onClick={onRetry}>Reload</Button> : undefined,
+          }
+        : null;
 
   return (
     <div {...scopeAttrs(scope)} className={cx('xu:flex xu:flex-col xu:gap-4 xu:text-fg', className)}>
       <PageHeader title={title} subtitle={subtitle} breadcrumb={breadcrumb} actions={actions} />
 
-      {(filters.length > 0 || toolbar) && !nothingYet && !(error && !filtering) && (
+      {(filters.length > 0 || toolbar) && !blocked && !nothingYet && !(error && !filtering) && (
         <div role="search" aria-label={`Filter ${noun}`} className="xu:flex xu:flex-col xu:gap-3">
           <div className="xu:flex xu:flex-wrap xu:items-end xu:gap-3">
             {filters.map((f) => (
@@ -146,7 +175,17 @@ export function ListPage<T>(props: ListPageProps<T>) {
         </div>
       )}
 
-      {nothingYet ? (
+      {status && statusMeta ? (
+        <div className="xu-surface xu:rounded-2xl">
+          <EmptyState
+            kind={status}
+            title={statusContent?.title ?? statusMeta.title}
+            description={statusContent?.description ?? statusMeta.description}
+            action={statusContent?.action ?? statusMeta.action}
+            secondaryAction={statusContent?.secondaryAction}
+          />
+        </div>
+      ) : nothingYet ? (
         <div className="xu-surface xu:rounded-2xl">
           <EmptyState title={emptyState?.title ?? `No ${noun} yet`} description={emptyState?.description ?? `When there are ${noun}, they will show up here.`} action={emptyState?.action} />
         </div>
@@ -173,8 +212,8 @@ export function ListPage<T>(props: ListPageProps<T>) {
         />
       )}
 
-      {footer && !nothingYet && !error && <ListFooter noun={noun} {...footer} />}
-      <div className="xu-sr-only" role="status" aria-live="polite">{loading ? 'Loading' : error ? 'Failed to load' : noResults ? `No ${noun} match` : refreshing ? 'Updating' : `${rows.length} ${noun} shown`}</div>
+      {footer && !blocked && !nothingYet && !error && <ListFooter noun={noun} {...footer} />}
+      <div className="xu-sr-only" role="status" aria-live="polite">{status ? statusMeta?.title : loading ? 'Loading' : error ? 'Failed to load' : noResults ? `No ${noun} match` : refreshing ? 'Updating' : `${rows.length} ${noun} shown`}</div>
     </div>
   );
 }

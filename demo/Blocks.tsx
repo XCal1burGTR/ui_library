@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardHeader, CardTitle, ChangeList, ChipChoice, ChoiceCards, Combobox, CommandPalette, FormDrawer, FormField,
+  Action, Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardHeader, CardTitle, ChangeList, ChipChoice, ChoiceCards, Combobox, CommandPalette, FormDrawer, FormField,
   FormGridItem, FormSection, Input, ListFooter, ListPage, PageHeader, PhotoCapture, RepeatableList, SectionCard, SegmentedControl, Select, Stack, SummaryCard, Textarea,
   ToggleGroup, ToggleGroupItem, useToast,
   type ComboboxOption, type CommandItem, type ListFilterValues, type SortState,
@@ -20,8 +20,9 @@ const statusTone = { Active: 'success', Discharged: 'info', Pending: 'warning' }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* ───────── list page ───────── */
-type SimState = 'data' | 'loading' | 'error' | 'empty';
+type SimState = 'data' | 'loading' | 'error' | 'empty' | 'offline' | 'denied' | 'session-expired';
 function ListPageDemo() {
+  const toast = useToast();
   const [sim, setSim] = useState<SimState>('data');
   const [filters, setFilters] = useState<ListFilterValues>({});
   const [sort, setSort] = useState<SortState | null>({ key: 'name', direction: 'asc' });
@@ -53,10 +54,24 @@ function ListPageDemo() {
   }, [filters, sort]);
   const rows = sim === 'empty' ? [] : filtered.slice((page - 1) * pageSize, page * pageSize);
   const total = sim === 'empty' ? 0 : filtered.length;
+  const pageStatus = sim === 'offline' || sim === 'denied' || sim === 'session-expired' ? sim : undefined;
 
   return (
     <Stack gap={3}>
-      <SegmentedControl aria-label="Simulated state" value={sim} onValueChange={(v) => setSim(v as SimState)} options={[{ value: 'data', label: 'Data' }, { value: 'loading', label: 'Loading' }, { value: 'error', label: 'Error' }, { value: 'empty', label: 'Nothing yet' }]} />
+      <SegmentedControl
+        aria-label="Simulated state"
+        value={sim}
+        onValueChange={(v) => setSim(v as SimState)}
+        options={[
+          { value: 'data', label: 'Data' },
+          { value: 'loading', label: 'Loading' },
+          { value: 'error', label: 'Error' },
+          { value: 'empty', label: 'Nothing yet' },
+          { value: 'offline', label: 'Offline' },
+          { value: 'denied', label: 'Denied' },
+          { value: 'session-expired', label: 'Expired' },
+        ]}
+      />
       <ListPage<Patient>
         title="Patients"
         subtitle="Search, filter, sort and page: every state is handled."
@@ -77,6 +92,20 @@ function ListPageDemo() {
           { key: 'status', header: 'Status', render: (r) => <Badge dot status={statusTone[r.status]}>{r.status}</Badge> },
           { key: 'type', header: 'Visit', hideBelow: 'md', render: (r) => r.type },
           { key: 'admitted', header: 'Admitted', sortable: true, hideBelow: 'sm', render: (r) => r.admitted },
+          {
+            key: 'actions',
+            header: 'Actions',
+            align: 'right',
+            render: (r) => (
+              <Action
+                rowLabel={r.name}
+                onEdit={() => toast.toast({ title: `Editing ${r.name}`, status: 'info' })}
+                onView={() => toast.toast({ title: `Viewing ${r.name}`, status: 'info' })}
+                items={[{ label: 'Duplicate', icon: 'duplicate', onSelect: () => toast.toast({ title: `Duplicated ${r.name}`, status: 'success' }) }]}
+                onDelete={() => toast.toast({ title: `Deleted ${r.name}`, status: 'danger' })}
+              />
+            ),
+          },
         ]}
         rows={sim === 'loading' ? [] : rows}
         rowKey={(r) => r.id}
@@ -84,6 +113,9 @@ function ListPageDemo() {
         onSortChange={setSort}
         loading={sim === 'loading'}
         refreshing={refreshing}
+        status={pageStatus}
+        onSignIn={() => { setSim('data'); toast.toast({ title: 'Signed back in', status: 'success' }); }}
+        onRequestAccess={() => toast.toast({ title: 'Access request sent', status: 'info' })}
         error={sim === 'error' ? 'The server took too long to answer.' : undefined}
         onRetry={() => setSim('data')}
         emptyState={{ title: 'No patients yet', description: 'Register the first patient to get started.', action: <Button>Register patient</Button> }}
@@ -148,26 +180,39 @@ function ChoiceDemo() {
           { value: 'online', label: 'Online', description: 'Pre-registered on the portal', icon: '🌐' },
         ]}
       />
-      <ChipChoice legend="Referral type" clearable value={referral} onValueChange={setReferral} options={[{ value: 'self', label: 'Self' }, { value: 'doctor', label: 'Doctor' }, { value: 'hospital', label: 'Hospital' }, { value: 'camp', label: 'Camp', disabled: true }]} />
+      <ChipChoice legend="Referral type (segmented)" look="segmented" clearable value={referral} onValueChange={setReferral} options={[{ value: 'self', label: 'Self' }, { value: 'doctor', label: 'Doctor' }, { value: 'hospital', label: 'Hospital' }, { value: 'camp', label: 'Camp', disabled: true }]} />
       <Button variant="ghost" size="sm" onClick={() => setTouched(true)}>Validate</Button>
     </Stack>
   );
 }
 
 /* ───────── repeatable list ───────── */
-interface Doc { type: string; number: string }
+interface Doc { type: string; number: string; primary?: boolean }
 function RepeatDemo() {
-  const [docs, setDocs] = useState<Doc[]>([{ type: 'aadhaar', number: '1234 5678 9012' }]);
+  const [docs, setDocs] = useState<Doc[]>([{ type: 'aadhaar', number: '1234 5678 9012', primary: true }]);
   return (
     <RepeatableList<Doc>
       legend="Documents"
       noun="document"
       rowTitle="Document"
+      rowHeader={(d, { index }) =>
+        d.primary ? (
+          <Badge variant="soft">Primary</Badge>
+        ) : (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setDocs(docs.map((row, j) => ({ ...row, primary: j === index })))}
+          >
+            Set primary
+          </Button>
+        )
+      }
       value={docs}
       onValueChange={setDocs}
       max={3}
       clearable
-      createItem={() => ({ type: '', number: '' })}
+      createItem={() => ({ type: '', number: '', primary: false })}
       isFilled={(d) => Boolean(d.type || d.number)}
       emptyText="No documents added."
       error={docs.length === 0 ? 'Add at least one ID document.' : undefined}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useControllableState } from '../../hooks';
-import { formatTime, localeUses12h, parseTime, parseTimeInput, timeFormatHint, timeViolation, type TimeRules } from '../../utils/date';
+import { formatTime, parseTime, parseTimeInput, timeFormatHint, timeViolation, type TimeRules } from '../../utils/date';
 import { splitScope, type ScopeProps } from '../../utils/scope';
 import { Button } from '../Button/Button';
 import { PickerShell, useReportValidity } from '../DatePicker/PickerShell';
@@ -66,7 +66,7 @@ function parseRangeInput(text: string): TimeRange | null {
 export function TimeRangePicker(props: TimeRangePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue = EMPTY, onValueChange, onValidityChange, allowOvernight = false, minDuration, maxDuration, hour12, minuteStep, locale, placeholder,
+    value, defaultValue = EMPTY, onValueChange, onValidityChange, allowOvernight = false, minDuration, maxDuration, hour12 = false, minuteStep, locale, placeholder,
     size = 'md', clearable, name, className, minTime, maxTime, afterTime, beforeTime, disabledTimes, now,
   } = rest;
   const rules: TimeRules = { minTime, maxTime, afterTime, beforeTime, disabledTimes, now };
@@ -75,7 +75,7 @@ export function TimeRangePicker(props: TimeRangePickerProps) {
   const [open, setOpen] = useState(false);
   const [typeError, setTypeError] = useState<string | null>(null);
   const [preview, setPreview] = useState<TimeRange | null>(null);
-  const use12 = hour12 ?? localeUses12h(locale);
+  const use12 = hour12;
 
   const fmt = (t: string | null) => formatTime(t, locale, hour12);
   const text = range.start ? `${fmt(range.start)} – ${range.end ? fmt(range.end) : ''}`.trim().replace(/ –$/, '') : '';

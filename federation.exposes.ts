@@ -20,7 +20,7 @@ const components = [
   // display, feedback, utilities
   'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea',
   // page & form building blocks
-  'PageHeader', 'ListFooter', 'ListPage', 'CommandPalette', 'ChoiceCards', 'RepeatableList', 'SectionCard', 'FormDrawer', 'FormGrid', 'PhotoCapture', 'ChangeList', 'SummaryCard',
+  'PageHeader', 'ListFooter', 'ListPage', 'CommandPalette', 'ChoiceCards', 'RepeatableList', 'SectionCard', 'FormDrawer', 'FormGrid', 'PhotoCapture', 'ChangeList', 'SummaryCard', 'Action',
 ] as const;
 
 export const exposes: Record<string, string> = {

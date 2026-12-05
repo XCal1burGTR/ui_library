@@ -78,6 +78,7 @@ export * from './components/FormGrid';
 export * from './components/PhotoCapture';
 export * from './components/ChangeList';
 export * from './components/SummaryCard';
+export * from './components/Action';
 
 // Hooks
 export {

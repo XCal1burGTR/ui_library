@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useControllableState } from '../../hooks';
 import {
-  dateFormatHint, dateTimeViolation, timeFormatHint, formatDate, formatDateInput, formatTime, isDateDisabled, isTimeDisabled, joinDateTime, localeUses12h, nowOf, parseDateTimeInput, splitDateTime, timeRulesForDay, todayOf,
+  dateFormatHint, dateTimeViolation, timeFormatHint, formatDate, formatDateInput, formatTime, isDateDisabled, isTimeDisabled, joinDateTime, nowOf, parseDateTimeInput, splitDateTime, timeRulesForDay, todayOf,
   type DateRules, type TimeRules,
 } from '../../utils/date';
 import { cx, splitScope, type ScopeProps } from '../../utils/scope';
@@ -48,7 +48,7 @@ const DEFAULT_TIME = '09:00';
 export function DateTimePicker(props: DateTimePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12, minuteStep, locale, placeholder, size = 'md', showNow = true, clearable, name, className,
+    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12 = false, minuteStep, locale, placeholder, size = 'md', showNow = true, clearable, name, className,
     min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today, minTime, maxTime, afterTime, beforeTime, disabledTimes, now,
   } = rest;
   const rules = { min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today, minTime, maxTime, afterTime, beforeTime, disabledTimes, now };
@@ -66,7 +66,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   const error = dateTimeViolation(val, rules, locale, hour12);
   useReportValidity(typeError ?? error, onValidityChange);
   const dayRules = timeRulesForDay(date ?? todayISO, rules);
-  const twelve = hour12 ?? localeUses12h(locale);
+  const twelve = hour12;
   const inputText = date ? `${formatDateInput(date, locale)}, ${formatTime(time ?? DEFAULT_TIME, locale, hour12)}` : '';
   const nowBlocked = isDateDisabled(todayISO, rules) || isTimeDisabled(current, timeRulesForDay(todayISO, rules));
 

@@ -52,11 +52,16 @@ export function formatDate(iso: string | null | undefined, locale?: string): str
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(fromISO(iso));
 }
 
-export function formatTime(t: string | null | undefined, locale?: string, hour12?: boolean): string | null {
+export function formatTime(t: string | null | undefined, locale?: string, hour12 = false): string | null {
   const time = parseTime(t);
   if (!time) return null;
   const d = new Date(2000, 0, 1, time.h, time.m);
-  return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hour12 }).format(d);
+  return new Intl.DateTimeFormat(locale, {
+    hour: hour12 ? 'numeric' : '2-digit',
+    minute: '2-digit',
+    hour12,
+    ...(hour12 ? null : { hourCycle: 'h23' as const }),
+  }).format(d);
 }
 
 /* ----- typed input (parse / format / hint) ----- */
@@ -135,7 +140,7 @@ export function parseDateTimeInput(text: string, locale?: string, fallbackTime =
 }
 
 /** Placeholder for a typed time, e.g. "hh:mm AM" or "HH:mm". */
-export const timeFormatHint = (locale?: string, hour12?: boolean) => ((hour12 ?? localeUses12h(locale)) ? 'hh:mm AM' : 'HH:mm');
+export const timeFormatHint = (_locale?: string, hour12 = false) => (hour12 ? 'hh:mm AM' : 'HH:mm');
 
 /* ----- date-time ----- */
 export function splitDateTime(v: string | null | undefined): { date: string | null; time: string | null } {
@@ -145,7 +150,7 @@ export function splitDateTime(v: string | null | undefined): { date: string | nu
 }
 export const joinDateTime = (date: string, time: string) => `${date}T${time}`;
 
-export function formatDateTime(v: string | null | undefined, locale?: string, hour12?: boolean): string | null {
+export function formatDateTime(v: string | null | undefined, locale?: string, hour12 = false): string | null {
   const { date, time } = splitDateTime(v);
   if (!date) return null;
   const d = formatDate(date, locale);
@@ -218,7 +223,7 @@ export function dateViolation(iso: string, r: DateRules, locale?: string): strin
 }
 export const isDateDisabled = (iso: string, r: DateRules) => dateViolation(iso, r) !== null;
 
-export function timeViolation(t: string, r: TimeRules, locale?: string, hour12?: boolean): string | null {
+export function timeViolation(t: string, r: TimeRules, locale?: string, hour12 = false): string | null {
   const f = (s: string) => formatTime(s, locale, hour12);
   if (r.minTime && t < r.minTime) return `Pick ${f(r.minTime)} or later.`;
   if (r.afterTime && t <= r.afterTime) return `Pick a time after ${f(r.afterTime)}.`;
@@ -250,7 +255,7 @@ export function timeRulesForDay(date: string | null, r: DateRules & TimeRules): 
 }
 
 /** Date-time `YYYY-MM-DDTHH:mm` against both rule sets. */
-export function dateTimeViolation(v: string | null | undefined, r: DateRules & TimeRules, locale?: string, hour12?: boolean): string | null {
+export function dateTimeViolation(v: string | null | undefined, r: DateRules & TimeRules, locale?: string, hour12 = false): string | null {
   const { date, time } = splitDateTime(v);
   if (!date) return null;
   const d = dateViolation(date, r, locale);
