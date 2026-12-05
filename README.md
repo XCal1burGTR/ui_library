@@ -1,7 +1,7 @@
 # Xtremisx UI
 
-Responsive, accessible React components. Light and dark mode, a glass effect in both, and six accents
-(purple, green, blue, red, orange, black). Built with Tailwind v4 and React. No runtime UI dependencies.
+Responsive, accessible React components. Light and dark mode, a glass effect in both, and eight accents
+(purple, blue, teal, green, orange, red, pink, black). Built with Tailwind v4 and React. No runtime UI dependencies.
 
 Use it three ways, from one codebase:
 
@@ -29,7 +29,7 @@ Every component accepts the same three optional props. Omit them and it inherits
 | Prop | Values | Meaning |
 |---|---|---|
 | `mode` | `'light' \| 'dark' \| 'system'` | Colour mode. `system` follows the OS with no JavaScript. |
-| `accent` | `'purple' \| 'green' \| 'blue' \| 'red' \| 'orange' \| 'black'` | Brand colour. |
+| `accent` | `'purple' \| 'blue' \| 'teal' \| 'green' \| 'orange' \| 'red' \| 'pink' \| 'black'` | Brand colour. |
 | `glass` | `boolean` | Frosted-glass surfaces, in light and dark. |
 
 ```tsx
@@ -51,7 +51,7 @@ Glass needs something colourful behind it to blur. See `demo/demo.css` (`.demo-b
 All colours are CSS variables in `src/styles/tokens.css`, set by `data-xu-theme`, `data-xu-accent` and
 `data-xu-glass` attributes. Light and dark come from `light-dark()`, so one attribute flips every token.
 Variables inherit, which is why a single component can re-theme itself. To add an accent, add one
-`[data-xu-accent="teal"]` block and the value to `ACCENTS` in `src/utils/scope.ts`.
+`[data-xu-accent="amber"]` block and the value to `ACCENTS` in `src/utils/scope.ts`.
 
 ---
 

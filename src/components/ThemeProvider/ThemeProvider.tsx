@@ -18,7 +18,7 @@ export interface ThemeProviderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   children?: ReactNode;
   /** `light`, `dark`, or `system` (follows the OS). Default `system`. */
   defaultMode?: Mode;
-  /** Brand accent: purple | green | blue | red | orange | black. Default `purple`. */
+  /** Brand accent: purple | blue | teal | green | orange | red | pink | black. Default `purple`. */
   defaultAccent?: Accent;
   /** Frosted-glass surfaces, light and dark. Default `false`. */
   defaultGlass?: boolean;

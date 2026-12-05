@@ -243,6 +243,12 @@
     --bg: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
     --bg-h: var(--a-soft);
   }
+  [data-xu-glass="true"] [data-xu-theme="dark"] [data-xu-theme="light"].xu-btn[data-variant="outline"] {
+    --bg: rgb(255 255 255 / 0.92);
+  }
+  [data-xu-glass="true"] [data-xu-theme="light"] [data-xu-theme="dark"].xu-btn[data-variant="outline"] {
+    --bg: rgb(23 23 26 / 0.92);
+  }
   [data-xu-glass="true"] .xu-btn:is([data-variant="outline"], [data-variant="soft"]) {
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);

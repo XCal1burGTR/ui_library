@@ -293,6 +293,12 @@ export function TagsInput(props: TagsInputProps) {
   );
 }
 
+const boxSizes = {
+  sm: 'xu:h-9 xu:text-sm xu:pointer-coarse:h-11',
+  md: 'xu:h-10 xu:text-sm xu:pointer-coarse:h-11',
+  lg: 'xu:h-12 xu:text-base',
+};
+
 /* ---------------- PhoneInput ---------------- */
 export interface CountryCodeOption { code: string; label: string }
 const DEFAULT_CODES: CountryCodeOption[] = [
@@ -338,7 +344,7 @@ export function PhoneInput(props: PhoneInputProps) {
 
   return (
     <div {...scopeAttrs(scope)} className={cx('xu:w-full', className)}>
-      <div className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:items-center xu:gap-1 xu:overflow-hidden xu:px-0 xu:py-0 xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
+      <div className={cx(fieldBase, fieldBorder(invalid, success), boxSizes[size], 'xu:flex xu:items-center xu:gap-1 xu:overflow-hidden xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
         <select
           aria-label="Country calling code"
           disabled={field.disabled}
@@ -433,7 +439,7 @@ export function CurrencyInput(props: CurrencyInputProps) {
 
   return (
     <div {...scopeAttrs(scope)} className={cx('xu:w-full', className)}>
-      <div className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:items-center xu:overflow-hidden xu:px-0 xu:py-0 xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
+      <div className={cx(fieldBase, fieldBorder(invalid, success), boxSizes[size], 'xu:flex xu:items-center xu:overflow-hidden xu:focus-within:border-accent xu:focus-within:shadow-[0_0_0_4px_var(--xu-accent-soft)]')}>
         <span aria-hidden="true" className="xu:flex xu:h-full xu:items-center xu:border-r xu:border-line xu:bg-surface-2/60 xu:px-3 xu:text-sm xu:font-semibold xu:text-muted">
           {symbol}
         </span>

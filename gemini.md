@@ -12,8 +12,8 @@ Summary of design upgrades, bug fixes, and new components implemented in this re
 - **Studio Color Palette & Light/Dark/Glass Tokens (`src/styles/tokens.css`, `demo/main.tsx`)**
   - Replaced legacy blue-tinted slate neutrals with warm paper (`#f8f8f7`) in Light mode and matte carbon (`#0b0b0c`) in Dark mode.
   - Default demo accent set to `blue` (`defaultAccent="blue"`).
-  - Separated text/border accent (`--xu-accent`) from filled solid accent surfaces (`--xu-accent-solid`, `--xu-accent-solid-fg`) so ink and solid buttons remain high-contrast across all accents (`violet`, `green`, `blue`, `red`, `orange`, `mono`).
-  - Fixed Dark + Glass border contrast (e.g., `ChoiceCards` border tokens) by relying on CSS custom properties (`light-dark(...)`) instead of `xu:dark:` media-query utilities, because theme switching uses `[data-xu-theme]` / `color-scheme`.
+  - Separated text/border accent (`--xu-accent`) from filled solid accent surfaces (`--xu-accent-solid`, `--xu-accent-solid-fg`) via light/dark channel variables so ink and solid buttons remain high-contrast across all eight accents (`purple`, `blue`, `teal`, `green`, `orange`, `red`, `pink`, `black`) even inside nested `mode="dark"` / `mode="light"` overrides.
+  - Added nested opposite-theme glass opacity safeguards and fixed Dark + Glass border contrast (e.g., `ChoiceCards` border tokens, `Chip` remove hover) by relying on CSS custom properties (`light-dark(...)`) instead of `xu:dark:` media-query utilities, because theme switching uses `[data-xu-theme]` / `color-scheme`.
 - **Switch / Toggle / SegmentedControl**
   - Updated pill geometry, subtle active elevation, and theme-aware neutral states across Light, Dark, and Glass.
 

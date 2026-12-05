@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 
-export const ACCENTS = ['purple', 'green', 'blue', 'red', 'orange', 'black'] as const;
+export const ACCENTS = ['purple', 'blue', 'teal', 'green', 'orange', 'red', 'pink', 'black'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 /** `system` follows the OS via prefers-color-scheme (pure CSS, no JS). */

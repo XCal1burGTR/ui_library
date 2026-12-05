@@ -12,7 +12,7 @@ All notable changes to Xtremisx UI are documented in this file.
 
 ### Improved
 - Standardized all buttons on the Precision Capsule silhouette (`border-radius: 9999px`) with hairline borders and spring press feedback.
-- Upgraded studio Light/Dark/Glass color tokens (`#f8f8f7` paper, `#0b0b0c` carbon, split `--xu-accent` vs `--xu-accent-solid`).
+- Upgraded studio Light/Dark/Glass color tokens (`#f8f8f7` paper, `#0b0b0c` carbon, split `--xu-accent` vs `--xu-accent-solid`), added `teal` and `pink` brand accents, and made nested `mode` overrides re-evaluate accent and surface contrast cleanly.
 - Switched date and time pickers to default to a 24-hour clock (`hour12` opt-in).
 
 ### Fixed

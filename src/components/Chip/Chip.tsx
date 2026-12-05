@@ -28,7 +28,7 @@ export function Chip(props: ChipProps) {
         <span className={cx('xu:px-3 xu:py-1', onRemove && 'xu:pr-1')}>{children}</span>
       )}
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Remove ${text}`} className="xu-focus xu:mr-1 xu:inline-flex xu:size-6 xu:items-center xu:justify-center xu:rounded-full xu:hover:bg-black/10 xu:pointer-coarse:size-9">
+        <button type="button" onClick={onRemove} aria-label={`Remove ${text}`} className="xu-focus xu:mr-1 xu:inline-flex xu:size-6 xu:items-center xu:justify-center xu:rounded-full xu:hover:bg-fg/10 xu:pointer-coarse:size-9">
           <svg className="xu:size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" strokeLinecap="round" /></svg>
         </button>
       )}

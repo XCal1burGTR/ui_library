@@ -12,7 +12,14 @@ import changelogMd from '../CHANGELOG.md?raw';
 import { BlocksDemo } from './Blocks';
 
 const swatch: Record<Accent, string> = {
-  purple: '#5b3dd1', green: '#15723e', blue: '#1e56d1', red: '#c92a2a', orange: '#ba430f', black: 'light-dark(#181817, #ededef)',
+  purple: '#5b3dd1',
+  blue: '#1e56d1',
+  teal: '#0d7477',
+  green: '#15723e',
+  orange: '#ba430f',
+  red: '#c92a2a',
+  pink: '#c81e64',
+  black: 'light-dark(#181817, #ededef)',
 };
 
 function Section({ id, title, lead, children }: { id: string; title: string; lead: string; children: ReactNode }) {
@@ -210,7 +217,7 @@ export function App() {
                 Xtremisx UI
               </h1>
               <p className="demo-lead" style={{ marginTop: '.75rem', fontSize: '1rem' }}>
-                Responsive, accessible React components. Light, dark and glass, in six accents. Change the theme here and every component below updates.
+                Responsive, accessible React components. Light, dark and glass, in eight accents. Change the theme here and every component below updates.
               </p>
               <Card padding="sm" style={{ marginTop: '1rem' }}>
                 <ThemeControls />

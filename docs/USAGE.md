@@ -411,7 +411,7 @@ No separate component: use `ToggleGroup` in multiple mode.
 
 ## Look and feel
 - **Buttons**: **Precision Capsule** silhouette (`border-radius: 9999px`) with a crisp hairline edge and gentle tactile spring press.
-- **Colors & Glass** (`glass` prop or `ThemeProvider defaultGlass`): calibrated studio neutrals (`#f8f8f7` paper in light, `#0b0b0c` carbon in dark) paired with six accessible accents (`violet`, `green`, `blue`, `red`, `orange`, `mono`). Frosted glass uses `backdrop-filter` with a clean border (`light-dark`) while portalled popups stay legible.
+- **Colors & Glass** (`glass` prop or `ThemeProvider defaultGlass`): calibrated studio neutrals (`#f8f8f7` paper in light, `#0b0b0c` carbon in dark) paired with eight accessible accents (`purple`, `blue`, `teal`, `green`, `orange`, `red`, `pink`, `black`). Frosted glass uses `backdrop-filter` with a clean border (`light-dark`) while portalled popups stay legible.
 - **Portalled popups**: `DropdownMenu`, `Popover`, `Select`, and `Combobox` render via portals into `closest('dialog') ?? document.body` with viewport flip/clamping so scrolling containers and table cells never clip menus.
 - **Switch / Toggle / ToggleGroup**: pill geometry with spring-animated thumb, subtle shadow when active, and crisp contrast across Light, Dark, and Glass.
 - **Checkbox / CheckboxGroup / MultiSelect**: animated tick, soft focus/hover halo, and full-width interactive option rows.
