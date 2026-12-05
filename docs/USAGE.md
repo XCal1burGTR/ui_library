@@ -197,7 +197,6 @@ The list opens in a portal, flips above when there is no room, and never causes 
 ```tsx
 <PhotoCapture
   name="Aarav Mehta"
-  gender="female"                     // 'female' | 'male' (or 'F' / 'M'): shows that figure when there is no photo; else initials
   vip                                 // golden ring + crown badge (pass `badge` to use your own)
   value={photoUrl}
   onSave={async (file) => setPhotoUrl(await upload(file))}     // throw to show the error and keep the photo pending

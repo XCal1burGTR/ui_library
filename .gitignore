@@ -7,3 +7,7 @@ dist-lib
 .env.*.local
 *.log
 .DS_Store
+
+# Browser-test artifacts
+.playwright-mcp/
+/*.png

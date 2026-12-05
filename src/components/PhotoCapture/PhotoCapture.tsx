@@ -13,8 +13,6 @@ export interface PhotoCaptureProps extends ScopeProps {
   onRemove?: () => void | Promise<void>;
   /** The person's name: used for the alt text and for initials when there is no photo. */
   name?: string;
-  /** Picks the placeholder shown while there is no photo: a female or male figure. Anything else (or left out) shows the person's initials, or a neutral figure when there is no name. Accepts 'female' / 'male' or 'F' / 'M'. */
-  gender?: 'female' | 'male' | (string & {}) | null;
   /** VIP: a golden ring around the photo and a crown badge (unless you pass your own `badge`). */
   vip?: boolean;
   /** Allowed types. Default JPEG, PNG and WebP. */
@@ -42,26 +40,6 @@ const initials = (n?: string) => (n ?? '').trim().split(/\s+/).slice(0, 2).map((
 const matches = (f: File, accept: string) =>
   accept.split(',').map((a) => a.trim().toLowerCase()).some((a) => (a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : f.type === a));
 
-const genderOf = (g?: string | null): 'female' | 'male' | null => {
-  const v = (g ?? '').trim().toLowerCase();
-  return v === 'f' || v === 'female' || v === 'woman' ? 'female' : v === 'm' || v === 'male' || v === 'man' ? 'male' : null;
-};
-
-const svg = { viewBox: '0 0 24 24', 'aria-hidden': true as const, focusable: false as const };
-const FemaleFigure = ({ className }: { className?: string }) => (
-  <svg {...svg} className={className} fill="currentColor">
-    <path opacity=".5" d="M6.4 15.2V9a5.6 5.6 0 0 1 11.2 0v6.2c0 1 .5 1.7 1.2 2.3l-1.7 1.3H6.9l-1.7-1.3c.7-.6 1.2-1.3 1.2-2.3z" />
-    <circle cx="12" cy="9" r="3.5" />
-    <path d="M4.2 22c.3-3.6 3.5-6.2 7.8-6.2s7.5 2.6 7.8 6.2z" />
-  </svg>
-);
-const MaleFigure = ({ className }: { className?: string }) => (
-  <svg {...svg} className={className} fill="currentColor">
-    <path opacity=".5" d="M7.9 8.4c0-2.7 1.8-4.6 4.100-4.6s4.100 1.900 4.100 4.6c-1.1-.9-2.500-1.400-4.100-1.400s-3 .5-4.100 1.400z" />
-    <circle cx="12" cy="9.2" r="3.5" />
-    <path d="M3.6 22c.2-4 3.8-6.8 8.4-6.8s8.2 2.8 8.4 6.8z" />
-  </svg>
-);
 const stroke = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const, focusable: false as const, className: 'xu:size-[1.125rem]' };
 const IconUpload = () => <svg {...stroke}><path d="M12 15V4m0 0L7.500 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.500 20h13a1.5 1.5 0 0 0 1.5-1.5V15" /></svg>;
 const IconCamera = () => <svg {...stroke}><path d="M4 8.5A1.5 1.5 0 0 1 5.500 7h2l1.2-2h6.6l1.2 2h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="13" r="3.2" /></svg>;
@@ -91,7 +69,7 @@ const cameraError = (e: unknown): string => {
 export function PhotoCapture(props: PhotoCaptureProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, onSave, onRemove, name, gender, vip, accept = 'image/jpeg,image/png,image/webp', maxSize = 5 * MB, size = 'md', shape = 'circle', ringClassName, badge,
+    value, onSave, onRemove, name, vip, accept = 'image/jpeg,image/png,image/webp', maxSize = 5 * MB, size = 'md', shape = 'circle', ringClassName, badge,
     camera = true, disabled, error: outerError, hint, className,
   } = rest;
   const uid = useId();
@@ -159,7 +137,6 @@ export function PhotoCapture(props: PhotoCaptureProps) {
     else captureInput.current?.click();
   };
 
-  const gKind = genderOf(gender);
   const shown = pending?.url ?? (value && !brokenSaved ? value : null);
   const dim = size === 'lg' ? 'xu:size-40' : 'xu:size-28';
   const round = shape === 'circle' ? 'xu:rounded-full' : 'xu:rounded-2xl';
@@ -190,10 +167,6 @@ export function PhotoCapture(props: PhotoCaptureProps) {
               }}
               className={cx('xu:size-full xu:object-cover', busy && 'xu:opacity-60')}
             />
-          ) : gKind ? (
-            <span role="img" aria-label={gKind === 'female' ? 'Female placeholder photo' : 'Male placeholder photo'} className="xu:flex xu:size-full xu:items-end xu:justify-center">
-              {gKind === 'female' ? <FemaleFigure className="xu:size-[88%]" /> : <MaleFigure className="xu:size-[88%]" />}
-            </span>
           ) : initials(name) ? (
             <span aria-hidden="true" className={cx('xu:font-semibold', size === 'lg' ? 'xu:text-4xl' : 'xu:text-2xl')}>{initials(name)}</span>
           ) : (

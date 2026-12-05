@@ -292,17 +292,14 @@ function AsyncComboDemo() {
 function PhotoDemo() {
   const [url, setUrl] = useState<string | null>(null);
   const [vip, setVip] = useState(true);
-  const [gender, setGender] = useState('female');
   const fail = useRef(true);
   return (
     <Stack gap={3} align="center">
-      <SegmentedControl aria-label="Gender" size="sm" value={gender} onValueChange={setGender} options={[{ value: 'female', label: 'Female' }, { value: 'male', label: 'Male' }, { value: 'unknown', label: 'Unknown' }]} />
       <PhotoCapture
         name="Aarav Mehta"
         size="lg"
         value={url}
         vip={vip}
-        gender={gender}
         onSave={async (file) => { await wait(900); if (fail.current) { fail.current = false; throw new Error('Upload failed. Check your connection and try again.'); } setUrl(URL.createObjectURL(file)); }}
         onRemove={async () => { await wait(500); setUrl(null); }}
       />
