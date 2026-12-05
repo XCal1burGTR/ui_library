@@ -24,9 +24,20 @@ export interface PickerShellProps extends ScopeProps {
   /** Form field name + submitted value. */
   name?: string;
   nameValue?: string;
+  /**
+   * Makes the field typeable (a text box + a button that opens the popup). `text` is the committed value as text,
+   * `onCommit` gets what the user typed (on Enter / leaving the field; '' means clear) and returns false when it can't be read.
+   */
+  typing?: {
+    text: string;
+    onCommit: (text: string) => boolean;
+    /** Called with the text on every keystroke, and with null when the draft ends (committed, cancelled or replaced). Use it to preview the typed value in the popup. */
+    onDraft?: (text: string | null) => void;
+  };
   /** Rendered once at the bottom of the popup (Done / Clear buttons). */
   footer?: ReactNode;
-  children: ReactNode;
+  /** Popup content. A function receives `autoFocus`: false when the popup was opened by clicking the text box (focus must stay there so typing keeps working). */
+  children: ReactNode | ((autoFocus: boolean) => ReactNode);
 }
 
 const icons = {
@@ -53,18 +64,34 @@ const EDGE = 8;
  * Esc and outside click close it and focus returns to the field.
  */
 export function PickerShell(props: PickerShellProps) {
-  const { open, onOpenChange, display, placeholder, icon = 'calendar', size = 'md', className, label, fieldAttrs, invalid, success, name, nameValue, footer, children, mode, accent, glass } = props;
+  const { open, onOpenChange, display, placeholder, icon = 'calendar', size = 'md', className, label, fieldAttrs, invalid, success, name, nameValue, footer, typing, children, mode, accent, glass } = props;
   const isMobile = useIsMobile();
   const theme = useOptionalTheme();
   const wrapRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null); // wraps the field: the popup is positioned against it
+  const focusRef = useRef<HTMLButtonElement & HTMLInputElement>(null);
+  const [draft, setDraft] = useState<string | null>(null); // text being typed, null = show the committed value
+  const [unreadable, setUnreadable] = useState(false);
+  const [viaInput, setViaInput] = useState(false); // popup opened by clicking the text box
   const popId = useId();
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
   const close = () => {
     onOpenChange(false);
-    triggerRef.current?.focus();
+    focusRef.current?.focus();
+  };
+
+  // A value chosen in the popup (or set from outside) replaces whatever was typed.
+  const committedText = typing?.text;
+  const draftRef = useRef(typing?.onDraft);
+  draftRef.current = typing?.onDraft;
+  const endDraft = () => { setDraft(null); setUnreadable(false); draftRef.current?.(null); };
+  useEffect(() => { setDraft(null); setUnreadable(false); draftRef.current?.(null); }, [committedText]);
+  useEffect(() => { if (!open) setViaInput(false); }, [open]);
+  const commit = () => {
+    if (!typing || draft === null) return;
+    if (typing.onCommit(draft.trim())) endDraft(); else setUnreadable(true);
   };
   useClickOutside([wrapRef, popRef], () => onOpenChange(false), open && !isMobile);
   useEscapeKey(close, open && !isMobile);
@@ -102,9 +129,10 @@ export function PickerShell(props: PickerShellProps) {
     };
   }, [open, isMobile, place]);
 
+  const content = typeof children === 'function' ? children(!viaInput) : children;
   const body = (
     <>
-      {children}
+      {content}
       {footer && <div className="xu:mt-3 xu:flex xu:flex-wrap xu:items-center xu:justify-end xu:gap-2 xu:border-t xu:border-line xu:pt-3">{footer}</div>}
     </>
   );
@@ -115,22 +143,60 @@ export function PickerShell(props: PickerShellProps) {
 
   return (
     <div ref={wrapRef} {...scopeAttrs({ mode, accent, glass })} className={cx('xu:relative xu:w-full', className)}>
-      <button
-        ref={triggerRef}
-        type="button"
-        {...fieldAttrs}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? popId : undefined}
-        onClick={() => onOpenChange(!open)}
-        className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:cursor-pointer xu:items-center xu:justify-between xu:gap-2 xu:text-left')}
-      >
-        <span className={cx('xu:truncate', display === null && 'xu:text-muted')}>{display ?? placeholder}</span>
-        <span className="xu:flex xu:shrink-0 xu:items-center xu:gap-2 xu:text-muted">
-          <StatusIcon invalid={invalid} success={success} />
-          <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icons[icon]}</svg>
-        </span>
-      </button>
+      <div ref={triggerRef} className="xu:relative">
+        {typing ? (
+          <>
+            <input
+              ref={focusRef}
+              type="text"
+              autoComplete="off"
+              {...fieldAttrs}
+              aria-invalid={unreadable || fieldAttrs['aria-invalid'] ? true : undefined}
+              placeholder={placeholder}
+              value={draft ?? typing.text}
+              onChange={(e) => { setDraft(e.target.value); setUnreadable(false); typing.onDraft?.(e.target.value); }}
+              onClick={() => { if (!open && !isMobile && !fieldAttrs.disabled) { setViaInput(true); onOpenChange(true); } }}
+              onBlur={commit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && draft !== null) { e.preventDefault(); commit(); }
+                else if (e.key === 'Escape' && draft !== null) { e.preventDefault(); e.stopPropagation(); endDraft(); }
+                else if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setViaInput(false); onOpenChange(true); }
+              }}
+              className={cx(fieldBase, fieldBorder(invalid || unreadable, success), fieldSizes[size], 'xu:pr-[4.75rem]')}
+            />
+            <span className="xu:pointer-events-none xu:absolute xu:inset-y-0 xu:right-10 xu:flex xu:items-center"><StatusIcon invalid={invalid || unreadable} success={success} /></span>
+            <button
+              type="button"
+              aria-label={label}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls={open ? popId : undefined}
+              disabled={Boolean(fieldAttrs.disabled)}
+              onClick={() => { setViaInput(false); onOpenChange(!open); }}
+              className="xu-focus xu:absolute xu:inset-y-0 xu:right-0 xu:flex xu:w-10 xu:cursor-pointer xu:items-center xu:justify-center xu:rounded-r-lg xu:text-muted xu:transition-colors xu:hover:text-accent xu:disabled:cursor-not-allowed xu:disabled:opacity-50"
+            >
+              <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icons[icon]}</svg>
+            </button>
+          </>
+        ) : (
+          <button
+            ref={focusRef}
+            type="button"
+            {...fieldAttrs}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={open ? popId : undefined}
+            onClick={() => onOpenChange(!open)}
+            className={cx(fieldBase, fieldBorder(invalid, success), fieldSizes[size], 'xu:flex xu:cursor-pointer xu:items-center xu:justify-between xu:gap-2 xu:text-left')}
+          >
+            <span className={cx('xu:truncate', display === null && 'xu:text-muted')}>{display ?? placeholder}</span>
+            <span className="xu:flex xu:shrink-0 xu:items-center xu:gap-2 xu:text-muted">
+              <StatusIcon invalid={invalid} success={success} />
+              <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icons[icon]}</svg>
+            </span>
+          </button>
+        )}
+      </div>
       {name && <input type="hidden" name={name} value={nameValue ?? ''} />}
 
       {isMobile ? (
@@ -153,7 +219,7 @@ export function PickerShell(props: PickerShellProps) {
               role="dialog"
               aria-label={label}
               style={popStyle}
-              className="xu-surface xu-pop xu:z-[100] xu:w-max xu:max-w-[calc(100vw-1rem)] xu:max-h-[calc(100dvh-1rem)] xu:overflow-y-auto xu:rounded-2xl xu:p-3 xu:text-fg xu:shadow-xu-lg"
+              className="xu-surface xu-pop xu:z-[100] xu:w-max xu:max-w-[calc(100vw-1rem)] xu:max-h-[calc(100dvh-1rem)] xu:overflow-y-auto xu:overflow-x-hidden xu:rounded-2xl xu:p-3 xu:text-fg xu:shadow-xu-lg"
             >
               {body}
             </div>

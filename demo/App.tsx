@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ACCENTS, Alert, Avatar, Badge, Breadcrumb, Button, Card, CardBody, CardDescription, CardFooter, CardHeader, CardTitle,
-  Checkbox, CheckboxGroup, Combobox, Container, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, TimePicker, Dialog, Drawer, EmptyState, FormField, Grid, Input, Navbar, Pagination,
+  Checkbox, CheckboxGroup, Combobox, Container, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, TimePicker, TimeRangePicker, Dialog, Drawer, EmptyState, FormField, Grid, Input, Navbar, Pagination,
   Radio, RadioGroup, Select, Sidebar, Skeleton, SkeletonText, Stack, Switch, Tab, TabList, TabPanel, Table, Tabs, Textarea,
   Accordion, Chip, Divider, DropdownMenu, FileUpload, OtpInput, Popover, Progress, Rating, SegmentedControl, Slider, Spinner, Stepper,
   PasswordInput, SearchInput, NumberInput, TagsInput, MultiSelect, Heading, Text, Link, Kbd, Code,
   StatCard, Timeline, Image, CircularProgress, CopyButton, ConfirmDialog, Collapsible, ScrollArea,
   Toggle, ToggleGroup, ToggleGroupItem, Tooltip, useTheme, useToast, type Accent, type Mode, type SortState,
 } from '../src';
+import { BlocksDemo } from './Blocks';
 
 const swatch: Record<Accent, string> = {
   purple: '#5b3dd1', green: '#15723e', blue: '#1e56d1', red: '#c92a2a', orange: '#ba430f', black: 'light-dark(#181817, #ededef)',
@@ -91,6 +92,8 @@ export function App() {
   const [statLoading, setStatLoading] = useState(false);
   const [dateTime, setDateTime] = useState<string | null>(null);
   const [range, setRange] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
+  const [tRange, setTRange] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
+  const [shift, setShift] = useState<{ start: string | null; end: string | null }>({ start: '22:00', end: '06:00' });
   const [dtRange, setDtRange] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [bio, setBio] = useState('');
   const [username, setUsername] = useState('xtremisx');
@@ -133,6 +136,7 @@ export function App() {
             { label: 'Data', href: '#data' },
             { label: 'Controls', href: '#controls' },
             { label: 'Navigation', href: '#navigation' },
+            { label: 'Blocks', href: '#blocks' },
           ]}
           actions={<Badge variant="soft" dot>v0.1</Badge>}
         />
@@ -270,7 +274,7 @@ export function App() {
                   <CardBody>
                     <Stack gap={4}>
                       <FormField label="Country" error="Choose a country to continue.">
-                        <Select placeholder="Choose a country" options={[{ value: 'in', label: 'India' }, { value: 'us', label: 'United States' }]} />
+                        <Select placeholder="Choose a country" options={['India', 'United States', 'United Kingdom', 'Australia', 'Canada', 'Germany', 'France', 'Japan', 'Singapore', 'Brazil', 'South Africa', 'Sweden'].map((c) => ({ value: c.toLowerCase().replace(/\s+/g, '-'), label: c }))} />
                       </FormField>
                       <FormField label="Disabled field" disabled hint="You can't edit this right now.">
                         <Input defaultValue="read only value" />
@@ -287,14 +291,14 @@ export function App() {
                 <Card>
                   <CardHeader><CardTitle>Time</CardTitle></CardHeader>
                   <CardBody>
-                    <FormField label="Pickup time" hint="Open 09:00–18:00, closed 13:00–14:00."><TimePicker value={time} onValueChange={setTime} minuteStep={15} minTime="09:00" maxTime="18:00" disabledTimes={(t) => t >= '13:00' && t < '14:00'} clearable /></FormField>
+                    <FormField label="Pickup time" hint="Open 09:00–18:00, closed 13:00–14:00."><TimePicker value={time} onValueChange={setTime} minTime="09:00" maxTime="18:00" disabledTimes={(t) => t >= '13:00' && t < '14:00'} clearable /></FormField>
                     <p className="demo-lead" style={{ marginTop: 8 }}>Value: <span className="demo-chip">{time ?? 'null'}</span></p>
                   </CardBody>
                 </Card>
                 <Card>
                   <CardHeader><CardTitle>Date & time</CardTitle></CardHeader>
                   <CardBody>
-                    <FormField label="Appointment" success={dateTime ? 'Slot reserved for 10 minutes' : undefined}><DateTimePicker value={dateTime} onValueChange={setDateTime} minuteStep={15} disablePast clearable /></FormField>
+                    <FormField label="Appointment" success={dateTime ? 'Slot reserved for 10 minutes' : undefined}><DateTimePicker value={dateTime} onValueChange={setDateTime} disablePast clearable /></FormField>
                     <p className="demo-lead" style={{ marginTop: 8 }}>Value: <span className="demo-chip">{dateTime ?? 'null'}</span></p>
                   </CardBody>
                 </Card>
@@ -306,9 +310,19 @@ export function App() {
                   </CardBody>
                 </Card>
                 <Card>
+                  <CardHeader><CardTitle>Time range</CardTitle><CardDescription>Two clocks, or type “9am - 5pm”.</CardDescription></CardHeader>
+                  <CardBody>
+                    <Stack gap={4}>
+                      <FormField label="Clinic hours" hint="At least 30 minutes. The end can't be before the start." error={tRange.start && !tRange.end ? 'Pick an end time.' : undefined}><TimeRangePicker value={tRange} onValueChange={setTRange} minuteStep={5} minDuration={30} clearable /></FormField>
+                      <FormField label="Night shift" hint="Overnight allowed: ends the next day."><TimeRangePicker value={shift} onValueChange={setShift} allowOvernight hour12={false} /></FormField>
+                    </Stack>
+                    <p className="demo-lead" style={{ marginTop: 8 }}>Value: <span className="demo-chip">{tRange.start ? `${tRange.start} → ${tRange.end ?? '…'}` : 'null'}</span></p>
+                  </CardBody>
+                </Card>
+                <Card>
                   <CardHeader><CardTitle>Date-time range</CardTitle></CardHeader>
                   <CardBody>
-                    <FormField label="Booking window" error={dtRange.start && !dtRange.end ? 'Pick an end date and time.' : undefined}><DateTimeRangePicker value={dtRange} onValueChange={setDtRange} minuteStep={15} min="2026-12-02T08:00" maxDays={7} /></FormField>
+                    <FormField label="Booking window" error={dtRange.start && !dtRange.end ? 'Pick an end date and time.' : undefined}><DateTimeRangePicker value={dtRange} onValueChange={setDtRange} min="2026-12-02T08:00" maxDays={7} /></FormField>
                     <p className="demo-lead" style={{ marginTop: 8 }}>Value: <span className="demo-chip">{dtRange.start ? `${dtRange.start} → ${dtRange.end ?? '…'}` : 'null'}</span></p>
                   </CardBody>
                 </Card>
@@ -598,10 +612,11 @@ export function App() {
                       open={sidebar}
                       onOpenChange={setSidebar}
                       title="App menu"
+                      collapsible
                       header={<strong style={{ color: 'var(--xu-fg)' }}>Workspace</strong>}
                       groups={[
-                        { title: 'Main', items: [{ label: 'Dashboard', href: '#navigation', current: true, icon: '▦' }, { label: 'Inbox', href: '#navigation', icon: '✉', badge: '4' }, { label: 'Projects', href: '#navigation', icon: '◧' }] },
-                        { title: 'Account', items: [{ label: 'Billing', href: '#navigation', icon: '₹' }, { label: 'Settings', href: '#navigation', icon: '⚙' }] },
+                        { title: 'Main', items: [{ label: 'Dashboard', href: '#navigation', current: true, icon: '▦' }, { label: 'Inbox', href: '#navigation', icon: '✉', badge: '4' }, { label: 'Projects', href: '#navigation', icon: '◧' }, { label: 'Pharmacy', href: '#navigation', icon: '✚', soon: true }] },
+                        { title: 'Account', collapsible: true, items: [{ label: 'Billing', href: '#navigation', icon: '₹' }, { label: 'Settings', href: '#navigation', icon: '⚙' }, { label: 'Audit log', href: '#navigation', icon: '☰', disabled: true }] },
                       ]}
                     />
                     <div style={{ padding: '1.25rem', flex: 1, minHeight: 220, color: 'var(--xu-fg)' }}>
@@ -611,6 +626,9 @@ export function App() {
                   </Stack>
                 </Card>
               </Stack>
+            </Section>
+            <Section id="blocks" title="Page & form blocks" lead="The pieces every screen is built from: page header, list page with filters and states, command palette, choice cards, repeatable rows, section cards, form drawer, async combobox, photo capture, change list and summary card.">
+              <BlocksDemo />
             </Section>
           </Stack>
         </Container>

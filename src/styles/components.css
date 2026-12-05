@@ -61,6 +61,11 @@
     dialog.xu-dialog { inset: auto 0 0 0; margin: 0; width: 100%; }
     dialog.xu-dialog > .xu-modal-panel { border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
   }
+  /* Command palette: near the top, centred; full-width sheet from the top on phones */
+  dialog.xu-palette { inset: 12vh auto auto 50%; transform: translateX(-50%); width: min(var(--xu-dialog-w, 36rem), calc(100vw - 2rem)); }
+  @media (max-width: 639px) {
+    dialog.xu-palette { inset: 0 0 auto 0; transform: none; width: 100%; }
+  }
   dialog.xu-drawer-left { inset: 0 auto 0 0; height: 100dvh; width: min(var(--xu-drawer-w, 22rem), 92vw); }
   dialog.xu-drawer-right { inset: 0 0 0 auto; height: 100dvh; width: min(var(--xu-drawer-w, 22rem), 92vw); }
   dialog.xu-drawer-bottom { inset: auto 0 0 0; width: 100%; max-height: 90dvh; }
@@ -509,5 +514,93 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     button.xu-tgl:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+  }
+}
+
+/* ───────────── Polish pass: glass depth, checkbox tick, switch & toggle motion ───────────── */
+@layer xu-components {
+  /* Glass: a light sheen across the top-left, a hairline ring so the edge reads on any backdrop, and a soft lift. */
+  [data-xu-glass="true"] .xu-surface {
+    background-image: linear-gradient(135deg, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.08)) 0%, transparent 48%);
+    box-shadow:
+      inset 0 1px 0 var(--xu-s-edge),
+      inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.03)),
+      0 0 0 1px light-dark(rgb(20 20 18 / 0.05), rgb(0 0 0 / 0.35)),
+      0 12px 32px -14px light-dark(rgb(30 30 60 / 0.22), rgb(0 0 0 / 0.55));
+  }
+  /* Popups keep a nearly solid body so text stays crisp, but still pick up the frosted edge. */
+  [data-xu-glass="true"] .xu-surface:is(.xu-pop, [role="dialog"], [role="listbox"], [role="menu"], dialog) { background-image: none; }
+
+  /* Something for the glass to frost: a soft aurora tinted by the accent, fixed behind the page. */
+  .xu-page[data-xu-glass="true"] {
+    background-color: var(--xu-bg);
+    background-attachment: fixed;
+    background-image:
+      radial-gradient(52rem 34rem at 6% -8%, color-mix(in oklab, var(--xu-accent-solid) 30%, transparent), transparent 62%),
+      radial-gradient(46rem 32rem at 100% 4%, light-dark(oklch(0.84 0.1 215 / 0.55), oklch(0.5 0.12 225 / 0.38)), transparent 64%),
+      radial-gradient(48rem 34rem at 78% 108%, light-dark(oklch(0.85 0.1 340 / 0.5), oklch(0.46 0.13 335 / 0.36)), transparent 62%),
+      radial-gradient(40rem 28rem at 0% 96%, light-dark(oklch(0.88 0.09 150 / 0.45), oklch(0.5 0.1 155 / 0.3)), transparent 64%);
+  }
+  [data-xu-glass="true"] .xu-sw > input:not(:checked) ~ .xu-sw-track {
+    background: light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.1));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Checkbox: the tick is drawn, not just faded in. */
+  .xu-cb-mark path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 260ms var(--xu-ease) 50ms; }
+  input:checked ~ .xu-cb-mark path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) { .xu-cb-mark path { transition: none; } }
+
+  /* Switch: heavier spring on the thumb, a glow when on, a gentle lift on hover and a squash on press. */
+  .xu-sw-track {
+    transition: background-color 240ms var(--xu-ease), box-shadow 240ms var(--xu-ease), backdrop-filter 240ms var(--xu-ease);
+  }
+  .xu-sw-thumb {
+    transition: translate 340ms cubic-bezier(.34, 1.45, .5, 1), scale 160ms var(--xu-ease), background-color 200ms var(--xu-ease), box-shadow 240ms var(--xu-ease);
+  }
+  .xu-sw > input:checked ~ .xu-sw-track {
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      inset 0 0 0 1px color-mix(in oklab, var(--xu-accent-solid) 76%, black),
+      0 4px 14px -6px color-mix(in oklab, var(--xu-accent-solid) 70%, transparent);
+  }
+  .xu-sw > input:hover:not(:disabled) ~ .xu-sw-thumb { scale: 1.04; }
+  .xu-sw > input:active:not(:disabled) ~ .xu-sw-thumb { scale: 1.1 0.92; }
+  .xu-sw > input:focus-visible ~ .xu-sw-track { outline: 2px solid var(--xu-accent); outline-offset: 2px; }
+
+  /* Toggle buttons: pressed items glow softly; unpressed ones ease in and out instead of snapping. */
+  button.xu-tgl { transition-duration: 200ms; transition-timing-function: var(--xu-ease); }
+  button.xu-tgl[aria-pressed="true"]:not([data-variant="soft"]) {
+    box-shadow:
+      inset 0 1px 0 var(--xu-btn-edge),
+      0 1px 2px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.42)),
+      0 6px 14px -8px color-mix(in oklab, var(--xu-accent-solid) 75%, transparent);
+  }
+  .xu-tgl-group { transition: background-color 200ms var(--xu-ease), border-color 200ms var(--xu-ease); }
+  [data-xu-glass="true"] button.xu-tgl:not([aria-pressed="true"]):not([data-variant="soft"]) {
+    background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xu-sw-track, .xu-sw-thumb, button.xu-tgl, .xu-tgl-group { transition: none !important; }
+  }
+}
+
+/* ───────────── VIP: golden ring + crown ───────────── */
+@layer xu-components {
+  .xu-vip-ring {
+    border: 4px solid transparent;
+    background:
+      linear-gradient(var(--xu-accent-soft), var(--xu-accent-soft)) padding-box,
+      linear-gradient(var(--xu-surface), var(--xu-surface)) padding-box,
+      linear-gradient(135deg, #fff3b0 0%, #f6c945 22%, #b8860b 50%, #ffe27a 76%, #d9a520 100%) border-box;
+    box-shadow: 0 0 0 1px rgb(184 134 11 / 0.35), 0 6px 18px -4px rgb(217 165 32 / 0.55);
+  }
+  .xu-vip-badge {
+    display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+    color: #5a3d00; background: linear-gradient(135deg, #fff3b0, #f6c945 45%, #d9a520);
+    box-shadow: 0 0 0 2px var(--xu-surface), 0 2px 6px rgb(120 80 0 / 0.4);
   }
 }

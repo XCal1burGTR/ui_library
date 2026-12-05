@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useControllableState } from '../../hooks';
-import { dateViolation, formatDate, isDateDisabled, todayOf, type DateRules } from '../../utils/date';
+import { dateFormatHint, dateViolation, formatDateInput, isDateDisabled, parseDateInput, todayOf, type DateRules } from '../../utils/date';
 import { splitScope, type ScopeProps } from '../../utils/scope';
 import { Button } from '../Button/Button';
 import { useFieldProps } from '../FormField/FormField';
@@ -40,16 +40,18 @@ export interface DatePickerProps extends ScopeProps, DateRules {
 export function DatePicker(props: DatePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue, defaultToNow, onValueChange, onValidityChange, locale, placeholder = 'Select a date', size = 'md', showToday = true, clearable, name, className,
+    value, defaultValue, defaultToNow, onValueChange, onValidityChange, locale, placeholder, size = 'md', showToday = true, clearable, name, className,
     min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today,
   } = rest;
   const rules: DateRules = { min, max, after, before, disablePast, disableFuture, disabledDates, disabledWeekdays, today };
   const { invalid: fieldInvalid, success, ...fieldAttrs } = useFieldProps(rest);
   const [date, setDate] = useControllableState<string | null>(value, defaultValue ?? (defaultToNow ? todayOf(rules) : null), onValueChange);
   const [open, setOpen] = useState(false);
+  const [typeError, setTypeError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null); // what the user is typing, shown in the calendar before it is committed
 
   const error = date ? dateViolation(date, rules, locale) : null;
-  useReportValidity(error, onValidityChange);
+  useReportValidity(typeError ?? error, onValidityChange);
   const todayISO = todayOf(rules);
 
   return (
@@ -57,8 +59,20 @@ export function DatePicker(props: DatePickerProps) {
       {...scope}
       open={open}
       onOpenChange={setOpen}
-      display={formatDate(date, locale)}
-      placeholder={placeholder}
+      display={formatDateInput(date, locale) || null}
+      placeholder={placeholder ?? dateFormatHint(locale)}
+      typing={{
+        text: formatDateInput(date, locale),
+        onDraft: (t) => setPreview(t ? parseDateInput(t, locale) : null),
+        onCommit: (text) => {
+          if (!text) { setDate(null); setTypeError(null); return true; }
+          const iso = parseDateInput(text, locale);
+          if (!iso) { setTypeError(`Enter a date like ${dateFormatHint(locale)}.`); return false; }
+          setTypeError(null);
+          setDate(iso);
+          return true;
+        },
+      }}
       size={size}
       className={className}
       label="Choose a date"
@@ -69,16 +83,18 @@ export function DatePicker(props: DatePickerProps) {
       nameValue={date ?? ''}
       footer={
         <>
-          {clearable && date && <Button size="sm" variant="ghost" onClick={() => { setDate(null); setOpen(false); }}>Clear date</Button>}
+          {clearable && date && <Button size="sm" variant="ghost" onClick={() => { setDate(null); setTypeError(null); setOpen(false); }}>Clear date</Button>}
           {showToday && (
-            <Button size="sm" variant="soft" disabled={isDateDisabled(todayISO, rules)} onClick={() => { setDate(todayISO); setOpen(false); }}>
+            <Button size="sm" variant="soft" disabled={isDateDisabled(todayISO, rules)} onClick={() => { setDate(todayISO); setTypeError(null); setOpen(false); }}>
               Today
             </Button>
           )}
         </>
       }
     >
-      <Calendar {...rules} value={date} onChange={(iso) => { setDate(iso); setOpen(false); }} locale={locale} autoFocus />
+      {(autoFocus) => (
+        <Calendar {...rules} value={preview ?? date} onChange={(iso) => { setDate(iso); setTypeError(null); setOpen(false); }} locale={locale} autoFocus={autoFocus} />
+      )}
     </PickerShell>
   );
 }

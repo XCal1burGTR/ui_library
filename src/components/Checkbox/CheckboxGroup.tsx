@@ -32,6 +32,8 @@ export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFiel
   shape?: 'circle' | 'square';
 }
 
+/** Each option is a full-width row that highlights on hover and when checked, so a long list reads smoothly. */
+const rowCls = 'xu:w-full xu:rounded-lg xu:px-2 xu:py-1.5 xu:transition-colors xu:duration-150 xu:hover:bg-accent-soft xu:has-[:checked]:bg-accent-soft/50 xu:has-[:disabled]:hover:bg-transparent xu:motion-reduce:transition-none';
 const cols = { 1: '', 2: 'xu:sm:grid-cols-2', 3: 'xu:sm:grid-cols-2 xu:lg:grid-cols-3' };
 
 /** A set of checkboxes bound to one `string[]` value, with optional Select all and a max. */
@@ -68,6 +70,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
         <div className="xu:mb-2 xu:border-b xu:border-line xu:pb-2">
           <Checkbox
             shape={shape}
+            className={rowCls}
             label={typeof selectAll === 'string' ? selectAll : 'Select all'}
             checked={allOn}
             indeterminate={someOn}
@@ -75,7 +78,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
           />
         </div>
       )}
-      <div className={cx('xu:grid xu:grid-cols-1 xu:gap-x-6 xu:gap-y-1', cols[columns])}>
+      <div className={cx('xu:grid xu:grid-cols-1 xu:gap-x-2 xu:gap-y-0.5', cols[columns])}>
         {options.map((o) => {
           const on = selected.includes(o.value);
           return (
@@ -87,6 +90,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
               label={o.label}
               description={o.description}
               invalid={Boolean(error)}
+              className={rowCls}
               checked={on}
               disabled={o.disabled || (atMax && !on)}
               onChange={(e) => toggle(o.value, e.target.checked)}

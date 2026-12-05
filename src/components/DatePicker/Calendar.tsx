@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { addDays, addMonths, fromISO, isDateDisabled, sameMonth, spanDays, startOfMonth, todayOf, toISO, type DateRules } from '../../utils/date';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
+import { Select } from '../Select/Select';
 
 export { toISO, fromISO } from '../../utils/date';
 
@@ -57,10 +58,22 @@ export function Calendar(props: CalendarProps) {
     else if (focused > new Date(last.getFullYear(), last.getMonth() + 1, 0, 23)) setView(startOfMonth(addMonths(focused, -(months - 1))));
   }, [focused, view, months]);
 
+  // The value changed from outside (typed in the field, a "Today" button…): jump to it. The effect above then scrolls the month into view.
+  useEffect(() => {
+    if (anchor) setFocused(fromISO(anchor));
+  }, [anchor]);
+
+  // Move keyboard focus to the focused day, but never steal it from somewhere else (e.g. the text box the user is typing in).
+  const focusedOnce = useRef(false);
   useEffect(() => {
     if (!moved.current) return;
-    gridsRef.current?.querySelector<HTMLButtonElement>(`[data-date="${toISO(focused)}"]`)?.focus();
-  }, [focused, view]);
+    const grid = gridsRef.current;
+    const active = document.activeElement;
+    const mayFocus = (autoFocus && !focusedOnce.current) || (active && grid?.contains(active));
+    if (!mayFocus) return;
+    focusedOnce.current = true;
+    grid?.querySelector<HTMLButtonElement>(`[data-date="${toISO(focused)}"]`)?.focus();
+  }, [focused, view, autoFocus]);
 
   const disabled = (d: Date) => {
     const iso = toISO(d);
@@ -112,6 +125,15 @@ export function Calendar(props: CalendarProps) {
     setFocused(addMonths(focused, n));
   };
 
+  const monthNames = useMemo(() => Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2024, i, 1, 12))), [locale]);
+  const years = useMemo(() => {
+    const bound = (s?: string) => (s ? Number(s.slice(0, 4)) : undefined);
+    const now = new Date().getFullYear();
+    const from = Math.min(bound(rules.min) ?? bound(rules.after) ?? 1900, view.getFullYear());
+    const to = Math.max(bound(rules.max) ?? bound(rules.before) ?? now + 20, view.getFullYear());
+    return Array.from({ length: to - from + 1 }, (_, i) => to - i); // newest first: the current year is near the top, 1900 at the end
+  }, [rules.min, rules.after, rules.max, rules.before, view]);
+  const jump = (year: number, month: number) => shift((year - view.getFullYear()) * 12 + (month - view.getMonth()));
   const navBtn = 'xu-focus xu:absolute xu:top-0 xu:z-10 xu:inline-flex xu:size-9 xu:items-center xu:justify-center xu:rounded-lg xu:text-fg xu:transition-colors xu:hover:bg-accent-soft xu:pointer-coarse:size-11';
   const todayISO = todayOf(rules);
   const startISO = range?.start ?? null;
@@ -121,10 +143,10 @@ export function Calendar(props: CalendarProps) {
   return (
     <div {...scopeAttrs(scope)} className={cx('xu:relative xu:w-full xu:text-fg', months === 2 ? 'xu:max-w-xl' : 'xu:max-w-sm', className)}>
       <button type="button" className={cx(navBtn, 'xu:left-0')} aria-label="Previous month" onClick={() => shift(-1)}>
-        <span aria-hidden="true">‹</span>
+        <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m12 5-5 5 5 5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <button type="button" className={cx(navBtn, 'xu:right-0')} aria-label="Next month" onClick={() => shift(1)}>
-        <span aria-hidden="true">›</span>
+        <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m8 5 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
       <div ref={gridsRef} className={cx('xu:grid xu:gap-x-6', months === 2 ? 'xu:grid-cols-2' : 'xu:grid-cols-1')} onMouseLeave={() => setHover(null)}>
         {shownMonths.map((m, mi) => {
@@ -135,7 +157,15 @@ export function Calendar(props: CalendarProps) {
           const weeks = Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
           return (
             <div key={toISO(m)} className="xu:min-w-0">
-              <h2 className="xu:m-0 xu:flex xu:h-9 xu:items-center xu:justify-center xu:text-sm xu:font-semibold xu:pointer-coarse:h-11" aria-live={mi === 0 ? 'polite' : undefined}>{title}</h2>
+              {months === 1 ? (
+                <div className="xu:flex xu:h-9 xu:items-center xu:justify-center xu:gap-1 xu:pointer-coarse:h-11">
+                  <h2 className="xu-sr-only" aria-live="polite">{title}</h2>
+                  <Select variant="ghost" aria-label="Month" searchable={false} value={String(m.getMonth())} onValueChange={(v) => jump(m.getFullYear(), Number(v))} options={monthNames.map((n, i) => ({ value: String(i), label: n }))} />
+                  <Select variant="ghost" aria-label="Year" searchable searchPlaceholder="Type a year" value={String(m.getFullYear())} onValueChange={(v) => jump(Number(v), m.getMonth())} options={years.map((y) => ({ value: String(y), label: String(y) }))} />
+                </div>
+              ) : (
+                <h2 className="xu:m-0 xu:flex xu:h-9 xu:items-center xu:justify-center xu:text-sm xu:font-semibold xu:pointer-coarse:h-11" aria-live={mi === 0 ? 'polite' : undefined}>{title}</h2>
+              )}
               <table role="grid" aria-label={title} onKeyDown={onKey} className="xu:mt-1 xu:w-full xu:border-collapse xu:text-center xu:text-sm">
                 <thead>
                   <tr>

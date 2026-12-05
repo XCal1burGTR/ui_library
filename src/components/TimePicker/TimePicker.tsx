@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useControllableState } from '../../hooks';
-import { formatTime, isTimeDisabled, nowOf, timeViolation, type TimeRules } from '../../utils/date';
+import { formatTime, isTimeDisabled, localeUses12h, nowOf, parseTimeInput, timeFormatHint, timeViolation, type TimeRules } from '../../utils/date';
 import { splitScope, type ScopeProps } from '../../utils/scope';
 import { Button } from '../Button/Button';
 import { PickerShell, useReportValidity } from '../DatePicker/PickerShell';
 import { useFieldProps } from '../FormField/FormField';
-import { TimeColumns } from './TimeColumns';
+import { TimeClock } from './TimeClock';
 
 export interface TimePickerProps extends ScopeProps, TimeRules {
   /** 24h `HH:mm` or null. */
@@ -38,16 +38,18 @@ export interface TimePickerProps extends ScopeProps, TimeRules {
 export function TimePicker(props: TimePickerProps) {
   const [scope, rest] = splitScope(props);
   const {
-    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12, minuteStep, locale, placeholder = 'Select a time', size = 'md', showNow = true, clearable, name, className,
+    value, defaultValue, defaultToNow, onValueChange, onValidityChange, hour12, minuteStep, locale, placeholder, size = 'md', showNow = true, clearable, name, className,
     minTime, maxTime, afterTime, beforeTime, disabledTimes, now,
   } = rest;
   const rules: TimeRules = { minTime, maxTime, afterTime, beforeTime, disabledTimes, now };
   const { invalid: fieldInvalid, success, ...fieldAttrs } = useFieldProps(rest);
   const [time, setTime] = useControllableState<string | null>(value, defaultValue ?? (defaultToNow ? nowOf(rules) : null), onValueChange);
   const [open, setOpen] = useState(false);
+  const [typeError, setTypeError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   const error = time ? timeViolation(time, rules, locale, hour12) : null;
-  useReportValidity(error, onValidityChange);
+  useReportValidity(typeError ?? error, onValidityChange);
   const current = nowOf(rules);
 
   return (
@@ -57,7 +59,19 @@ export function TimePicker(props: TimePickerProps) {
       onOpenChange={setOpen}
       icon="clock"
       display={formatTime(time, locale, hour12)}
-      placeholder={placeholder}
+      placeholder={placeholder ?? timeFormatHint(locale, hour12)}
+      typing={{
+        text: formatTime(time, locale, hour12) ?? '',
+        onDraft: (t) => setPreview(t ? parseTimeInput(t) : null),
+        onCommit: (text) => {
+          if (!text) { setTime(null); setTypeError(null); return true; }
+          const t = parseTimeInput(text);
+          if (!t) { setTypeError(`Enter a time like ${(hour12 ?? localeUses12h(locale)) ? '9:30 AM' : '09:30'}.`); return false; }
+          setTypeError(null);
+          setTime(t);
+          return true;
+        },
+      }}
       size={size}
       className={className}
       label="Choose a time"
@@ -68,14 +82,14 @@ export function TimePicker(props: TimePickerProps) {
       nameValue={time ?? ''}
       footer={
         <>
-          {clearable && time && <Button size="sm" variant="ghost" onClick={() => { setTime(null); setOpen(false); }}>Clear</Button>}
-          {showNow && <Button size="sm" variant="soft" disabled={isTimeDisabled(current, rules)} onClick={() => setTime(current)}>Now</Button>}
+          {clearable && time && <Button size="sm" variant="ghost" onClick={() => { setTime(null); setTypeError(null); setOpen(false); }}>Clear</Button>}
+          {showNow && <Button size="sm" variant="soft" disabled={isTimeDisabled(current, rules)} onClick={() => { setTime(current); setTypeError(null); }}>Now</Button>}
           <Button size="sm" onClick={() => setOpen(false)}>Done</Button>
         </>
       }
     >
       <div className="xu:flex xu:justify-center">
-        <TimeColumns {...rules} value={time} onChange={setTime} hour12={hour12} minuteStep={minuteStep} locale={locale} />
+        <TimeClock {...rules} value={preview ?? time} onChange={(t) => { setTime(t); setTypeError(null); }} hour12={hour12} minuteStep={minuteStep} locale={locale} />
       </div>
     </PickerShell>
   );

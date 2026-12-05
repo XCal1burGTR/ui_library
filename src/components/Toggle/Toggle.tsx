@@ -129,11 +129,11 @@ export function SegmentedControl(props: SegmentedControlProps) {
   const autoName = useId();
   const group = name ?? `seg-${autoName}`;
   const ref = useRef<HTMLDivElement>(null);
-  const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
+  const [ind, setInd] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
 
   const measure = () => {
     const el = ref.current?.querySelector<HTMLElement>('[data-selected="true"]');
-    setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    setInd(el ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null);
   };
   useLayoutEffect(measure, [current, options, size, fullWidth]);
   useEffect(() => {
@@ -149,13 +149,13 @@ export function SegmentedControl(props: SegmentedControlProps) {
       role="radiogroup"
       {...native}
       {...scopeAttrs(scope)}
-      className={cx('xu:relative xu:inline-flex xu:gap-0.5 xu:rounded-[0.625rem] xu:border xu:border-line xu:bg-surface-2 xu:p-1', fullWidth && 'xu:flex xu:w-full', className)}
+      className={cx('xu:relative xu:inline-flex xu:max-w-full xu:flex-wrap xu:gap-0.5 xu:rounded-[0.625rem] xu:border xu:border-line xu:bg-surface-2 xu:p-1', fullWidth && 'xu:flex xu:w-full', className)}
     >
       {ind && (
         <span
           aria-hidden="true"
-          className="xu:pointer-events-none xu:absolute xu:inset-y-1 xu:left-0 xu:rounded-[0.4375rem] xu:border xu:border-[light-dark(rgb(0_0_0/0.07),rgb(255_255_255/0.1))] xu:bg-surface xu:shadow-xu-sm xu:transition-[transform,width] xu:duration-220 xu:ease-[cubic-bezier(0.2,0.8,0.2,1)] xu:motion-reduce:transition-none"
-          style={{ transform: `translateX(${ind.x}px)`, width: ind.w }}
+          className="xu:pointer-events-none xu:absolute xu:left-0 xu:top-0 xu:rounded-[0.4375rem] xu:border xu:border-[light-dark(rgb(0_0_0/0.07),rgb(255_255_255/0.1))] xu:bg-surface xu:shadow-xu-sm xu:transition-[transform,width,height] xu:duration-220 xu:ease-[cubic-bezier(0.2,0.8,0.2,1)] xu:motion-reduce:transition-none"
+          style={{ transform: `translate(${ind.x}px, ${ind.y}px)`, width: ind.w, height: ind.h }}
         />
       )}
       {options.map((o) => {

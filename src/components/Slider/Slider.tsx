@@ -12,7 +12,7 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 export const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(props, ref) {
   const [scope, rest] = splitScope(props);
   const { format = String, showValue = true, className, value, defaultValue, min = 0, max = 100, onChange, ...native } = rest;
-  const { invalid: _i, ...fieldAttrs } = useFieldProps(native);
+  const { invalid: _i, success: _s, ...fieldAttrs } = useFieldProps(native);
   const shown = Number(value ?? defaultValue ?? min);
   return (
     <div {...scopeAttrs(scope)} className={cx('xu:flex xu:items-center xu:gap-3', className)}>

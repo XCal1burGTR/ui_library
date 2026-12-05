@@ -59,6 +59,84 @@ export function formatTime(t: string | null | undefined, locale?: string, hour12
   return new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hour12 }).format(d);
 }
 
+/* ----- typed input (parse / format / hint) ----- */
+type DatePart = 'day' | 'month' | 'year';
+
+/** Order of day / month / year in the locale's numeric date, e.g. ['day','month','year'] for en-GB. */
+function datePartOrder(locale?: string): DatePart[] {
+  const parts = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date(2000, 10, 22));
+  const order = parts.map((p) => p.type).filter((t): t is DatePart => t === 'day' || t === 'month' || t === 'year');
+  return order.length === 3 ? order : ['day', 'month', 'year'];
+}
+
+/** Numeric, editable form of a date in the locale: 05/12/2026 (en-GB), 12/05/2026 (en-US). */
+export function formatDateInput(iso: string | null | undefined, locale?: string): string {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(fromISO(iso));
+}
+
+/** Placeholder describing the expected typed format, e.g. DD/MM/YYYY. */
+export function dateFormatHint(locale?: string): string {
+  const parts = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date(2000, 10, 22));
+  return parts.map((p) => (p.type === 'day' ? 'DD' : p.type === 'month' ? 'MM' : p.type === 'year' ? 'YYYY' : p.value)).join('');
+}
+
+const realDate = (y: number, m: number, d: number): string | null => {
+  const x = new Date(y, m - 1, d, 12);
+  if (x.getFullYear() !== y || x.getMonth() !== m - 1 || x.getDate() !== d) return null; // 31/02 never rolls over to March
+  return toISO(x);
+};
+
+/** Typed text → `YYYY-MM-DD`, or null. Takes ISO, or d/m/y · m/d/y (locale order) split by / - . or space; 2-digit years mean 20xx. */
+export function parseDateInput(text: string, locale?: string): string | null {
+  const t = text.trim();
+  if (!t) return null;
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+  if (iso) return realDate(+iso[1], +iso[2], +iso[3]);
+  const m = /^(\d{1,4})[/\-. ]+(\d{1,2})[/\-. ]+(\d{1,4})$/.exec(t);
+  if (m) {
+    const nums = [+m[1], +m[2], +m[3]];
+    const order = datePartOrder(locale);
+    const get = (k: DatePart) => nums[order.indexOf(k)];
+    const yearText = m[order.indexOf('year') + 1];
+    return realDate(get('year') + (yearText.length <= 2 ? 2000 : 0), get('month'), get('day'));
+  }
+  if (/[a-z]/i.test(t) && /\d{4}/.test(t)) { // "5 Dec 2026", "Dec 5, 2026"
+    const d = new Date(`${t} 12:00`);
+    if (!Number.isNaN(d.getTime())) return toISO(d);
+  }
+  return null;
+}
+
+/** Typed text → 24h `HH:mm`, or null. Accepts 930, 9:30, 9.30, 9pm, 9:30 pm, 21:30. */
+export function parseTimeInput(text: string): string | null {
+  const m = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(text.trim());
+  if (!m) return null;
+  let h = +m[1];
+  const min = m[2] ? +m[2] : 0;
+  const mer = m[3]?.toLowerCase();
+  if (min > 59) return null;
+  if (mer) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (mer === 'p' ? 12 : 0);
+  } else if (h > 23) return null;
+  return toTime({ h, m: min });
+}
+
+/** Typed date + time → `YYYY-MM-DDTHH:mm`, or null. The time may be omitted (then `fallbackTime`). */
+export function parseDateTimeInput(text: string, locale?: string, fallbackTime = '09:00'): string | null {
+  const t = text.trim();
+  const split = /^(.*?\d)(?:\s*[,T]\s*|\s+)(\d{1,2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?)$/i.exec(t);
+  const dateText = split ? split[1] : t;
+  const date = parseDateInput(dateText, locale);
+  if (!date) return null;
+  const time = split ? parseTimeInput(split[2]) : fallbackTime;
+  return time ? joinDateTime(date, time) : null;
+}
+
+/** Placeholder for a typed time, e.g. "hh:mm AM" or "HH:mm". */
+export const timeFormatHint = (locale?: string, hour12?: boolean) => ((hour12 ?? localeUses12h(locale)) ? 'hh:mm AM' : 'HH:mm');
+
 /* ----- date-time ----- */
 export function splitDateTime(v: string | null | undefined): { date: string | null; time: string | null } {
   if (!v) return { date: null, time: null };

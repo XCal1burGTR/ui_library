@@ -58,9 +58,9 @@ export function Navbar(props: NavbarProps) {
       {...scopeAttrs(scope)}
       className={cx('xu-surface xu:z-40 xu:w-full xu:border-x-0 xu:border-t-0 xu:text-fg', sticky && 'xu:sticky xu:top-0', className)}
     >
-      <nav aria-label="Main" className="xu:mx-auto xu:flex xu:min-h-14 xu:w-full xu:max-w-7xl xu:items-center xu:gap-2 xu:px-4 xu:sm:px-6 xu:lg:px-8">
+      <nav aria-label="Main" className="xu:mx-auto xu:flex xu:flex-wrap xu:min-h-14 xu:w-full xu:max-w-7xl xu:items-center xu:gap-2 xu:px-4 xu:sm:px-6 xu:lg:px-8">
         <div className="xu:mr-2 xu:flex xu:items-center xu:font-semibold">{brand}</div>
-        <ul className="xu:m-0 xu:hidden xu:list-none xu:items-center xu:gap-1 xu:p-0 xu:md:flex">
+        <ul className="xu:m-0 xu:hidden xu:min-w-0 xu:list-none xu:flex-wrap xu:items-center xu:gap-1 xu:p-0 xu:md:flex">
           {links.map((l, i) => <li key={i}>{renderItem(l)}</li>)}
         </ul>
         <div className="xu:ml-auto xu:flex xu:items-center xu:gap-2">

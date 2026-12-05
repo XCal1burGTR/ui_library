@@ -34,16 +34,16 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           aria-invalid={invalid || undefined}
           {...native}
           className={cx(
-            'xu-focus xu:peer xu:size-5 xu:appearance-none xu:border-[1.5px] xu:bg-field xu:cursor-[inherit] xu:transition-[background-color,border-color,box-shadow,transform] xu:duration-200 xu:ease-out',
+            'xu-focus xu:peer xu:size-5 xu:appearance-none xu:border-[1.5px] xu:bg-field xu:cursor-[inherit] xu:transition-[background-color,border-color,box-shadow,transform] xu:duration-[240ms] xu:ease-[cubic-bezier(.2,.8,.2,1)] xu:motion-reduce:transition-none',
             shape === 'circle' ? 'xu:rounded-full' : 'xu:rounded-md',
-            'xu:motion-safe:active:scale-90 xu:hover:border-accent',
+            'xu:motion-safe:active:scale-90 xu:hover:border-accent xu:hover:shadow-[0_0_0_4px_var(--xu-accent-soft)]',
             invalid ? 'xu:border-danger' : 'xu:border-muted',
             'xu:checked:border-accent-solid xu:checked:bg-accent-solid xu:indeterminate:border-accent-solid xu:indeterminate:bg-accent-solid',
             'xu:checked:shadow-[0_0_0_3px_var(--xu-accent-soft)] xu:indeterminate:shadow-[0_0_0_3px_var(--xu-accent-soft)]',
           )}
         />
         <svg
-          className="xu:pointer-events-none xu:absolute xu:inset-0 xu:size-5 xu:p-[3px] xu:text-accent-solid-fg xu:scale-50 xu:opacity-0 xu:transition-[transform,opacity] xu:duration-200 xu:ease-[cubic-bezier(.34,1.56,.64,1)] xu:peer-checked:scale-100 xu:peer-checked:opacity-100 xu:peer-indeterminate:hidden"
+          className="xu-cb-mark xu:pointer-events-none xu:absolute xu:inset-0 xu:size-5 xu:p-[3px] xu:text-accent-solid-fg xu:scale-75 xu:opacity-0 xu:transition-[transform,opacity] xu:duration-200 xu:ease-[cubic-bezier(.34,1.56,.64,1)] xu:peer-checked:scale-100 xu:peer-checked:opacity-100 xu:peer-indeterminate:hidden xu:motion-reduce:transition-none"
           viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"
         >
           <path d="m4.5 10.5 3.5 3.5 7.5-8" strokeLinecap="round" strokeLinejoin="round" />

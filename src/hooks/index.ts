@@ -69,6 +69,7 @@ export function useClickOutside(
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (refs.some((r) => r.current?.contains(target))) return;
+      if ((target as Element).closest?.('[data-xu-popup]')) return; // a dropdown opened from inside the thing we guard
       handlerRef.current();
     };
     document.addEventListener('pointerdown', onDown);

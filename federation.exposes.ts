@@ -19,6 +19,8 @@ const components = [
   'Toggle', 'Spinner', 'Progress', 'Slider', 'Divider', 'Chip', 'Accordion', 'Popover', 'DropdownMenu', 'Stepper', 'FileUpload', 'OtpInput', 'Rating',
   // display, feedback, utilities
   'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea',
+  // page & form building blocks
+  'PageHeader', 'ListFooter', 'ListPage', 'CommandPalette', 'ChoiceCards', 'RepeatableList', 'SectionCard', 'FormDrawer', 'FormGrid', 'PhotoCapture', 'ChangeList', 'SummaryCard',
 ] as const;
 
 export const exposes: Record<string, string> = {

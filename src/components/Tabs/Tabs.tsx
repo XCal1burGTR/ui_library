@@ -32,11 +32,11 @@ export function Tabs(props: TabsProps) {
 export function TabList({ className, onKeyDown, children, ...native }: HTMLAttributes<HTMLDivElement>) {
   const ref = useRef<HTMLDivElement>(null);
   const { value } = useTabs();
-  const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
-  // A single accent bar slides under the selected tab instead of each tab drawing its own border.
+  const [ind, setInd] = useState<{ x: number; y: number; w: number } | null>(null);
+  // A single accent bar slides under the selected tab (also across rows when the tabs wrap) instead of each tab drawing its own border.
   const measure = () => {
     const el = ref.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-    setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    setInd(el ? { x: el.offsetLeft, y: el.offsetTop + el.offsetHeight - 2, w: el.offsetWidth } : null);
   };
   useLayoutEffect(measure, [value, children]);
   useEffect(() => {
@@ -64,15 +64,15 @@ export function TabList({ className, onKeyDown, children, ...native }: HTMLAttri
       role="tablist"
       {...native}
       onKeyDown={onKey}
-      // Scrolls sideways on narrow screens instead of wrapping or overflowing the page.
-      className={cx('xu:flex xu:gap-1 xu-scroll-hidden xu:relative xu:overflow-x-auto xu:border-b xu:border-line', className)}
+      // Wraps onto a second row on narrow screens: never scrolls sideways, never overflows the page.
+      className={cx('xu:relative xu:flex xu:flex-wrap xu:gap-x-1 xu:border-b xu:border-line', className)}
     >
       {children}
       {ind && (
         <span
           aria-hidden="true"
-          className="xu:pointer-events-none xu:absolute xu:bottom-0 xu:left-0 xu:h-0.5 xu:rounded-full xu:bg-accent xu:transition-[transform,width] xu:duration-300 xu:ease-[cubic-bezier(0.2,0.8,0.2,1)] xu:motion-reduce:transition-none"
-          style={{ transform: `translateX(${ind.x}px)`, width: ind.w }}
+          className="xu:pointer-events-none xu:absolute xu:left-0 xu:top-0 xu:h-0.5 xu:rounded-full xu:bg-accent xu:transition-[transform,width] xu:duration-300 xu:ease-[cubic-bezier(0.2,0.8,0.2,1)] xu:motion-reduce:transition-none"
+          style={{ transform: `translate(${ind.x}px, ${ind.y}px)`, width: ind.w }}
         />
       )}
     </div>
@@ -100,7 +100,7 @@ export function Tab({ value, className, disabled, ...native }: TabProps) {
       onClick={() => setValue(value)}
       {...native}
       className={cx(
-        'xu-focus xu:inline-flex xu:min-h-10 xu:shrink-0 xu:items-center xu:rounded-t-md xu:px-4 xu:text-sm xu:font-medium xu:whitespace-nowrap xu:transition-colors xu:pointer-coarse:min-h-11',
+        'xu-focus xu:inline-flex xu:min-h-10 xu:max-w-full xu:items-center xu:rounded-t-md xu:px-4 xu:text-sm xu:font-medium xu:break-words xu:transition-colors xu:pointer-coarse:min-h-11',
         'xu:disabled:cursor-not-allowed xu:disabled:opacity-50',
         selected ? 'xu:text-accent' : 'xu:text-muted xu:hover:text-fg',
         className,

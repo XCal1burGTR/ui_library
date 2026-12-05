@@ -65,6 +65,20 @@ export * from './components/ConfirmDialog';
 export * from './components/Collapsible';
 export * from './components/ScrollArea';
 
+// Page & form building blocks
+export * from './components/PageHeader';
+export * from './components/ListFooter';
+export * from './components/ListPage';
+export * from './components/CommandPalette';
+export * from './components/ChoiceCards';
+export * from './components/RepeatableList';
+export * from './components/SectionCard';
+export * from './components/FormDrawer';
+export * from './components/FormGrid';
+export * from './components/PhotoCapture';
+export * from './components/ChangeList';
+export * from './components/SummaryCard';
+
 // Hooks
 export {
   useControllableState, useMediaQuery, useIsDesktop, useIsMobile, usePrefersReducedMotion,

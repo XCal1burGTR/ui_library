@@ -4,7 +4,7 @@ import { dateTimeViolation, formatDateTime, joinDateTime, spanDays, splitDateTim
 import { splitScope, type ScopeProps } from '../../utils/scope';
 import { Button } from '../Button/Button';
 import { useFieldProps } from '../FormField/FormField';
-import { TimeColumns } from '../TimePicker/TimeColumns';
+import { TimeClock } from '../TimePicker/TimeClock';
 import { Calendar } from './Calendar';
 import { PickerShell, useReportValidity } from './PickerShell';
 
@@ -116,7 +116,8 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         {(['start', 'end'] as const).map((which) => (
           <div key={which} className="xu:flex xu:flex-col xu:items-center xu:gap-1.5">
             <span className="xu:text-xs xu:font-medium xu:text-muted">{which === 'start' ? 'Start time' : 'End time'}</span>
-            <TimeColumns
+            <TimeClock
+              size="sm"
               {...timeRulesForDay(which === 'start' ? s.date : e.date, rules)}
               label={which === 'start' ? 'Start time' : 'End time'}
               value={times[which]}

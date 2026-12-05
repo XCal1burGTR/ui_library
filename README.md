@@ -13,7 +13,7 @@ Use it three ways, from one codebase:
 
 ```powershell
 npm install
-npm run dev          # catalogue + remote on http://localhost:5173
+npm run dev          # catalogue + remote (port from DEV_PORT in .env, default 5173)
 npm run typecheck
 npm run build        # deployable site + remote  (dist/)
 npm run build:lib    # npm package               (dist-lib/)
@@ -150,12 +150,16 @@ import { ThemeProvider, Button } from 'xtremisx-ui';
 `Avatar`, `Alert`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`
 **Data and layout:** `Table`, `Pagination`, `Skeleton`, `EmptyState`, `Container`, `Stack`, `Grid`, `Drawer`
 **Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `Breadcrumb`, `Sidebar`
-**Date and time:** `DatePicker`, `TimePicker`, `DateTimePicker`, `DateRangePicker`, `DateTimeRangePicker`, `Calendar`, `TimeColumns`
+**Date and time:** `DatePicker`, `TimePicker`, `TimeRangePicker`, `DateTimePicker`, `DateRangePicker`, `DateTimeRangePicker`, `Calendar`, `TimeClock`, `TimeColumns`
 **Inputs:** `PasswordInput`, `SearchInput`, `NumberInput`, `TagsInput`, `MultiSelect`, `CheckboxGroup` (multi-check, select all, max), `OtpInput`, `Slider`, `FileUpload`
 **Controls:** `Toggle`, `ToggleGroup`, `SegmentedControl`, `Switch` (ON/OFF), `Rating`, `Stepper`, `Chip`
 **Display and feedback:** `Heading`, `Text`, `Link`, `Kbd`, `Code`, `StatCard`, `Timeline`, `Image`, `Spinner`, `Progress`, `CircularProgress`,
 `Accordion`, `Collapsible`, `Popover`, `DropdownMenu`, `Divider`
 **Utilities:** `CopyButton`, `ConfirmDialog`, `ScrollArea`
+**Page and form blocks:** `ListPage`, `ListFooter`, `PageHeader`, `FormGrid`/`FormGridItem`/`FormSection`, `SectionCard`, `FormDrawer`, `ChoiceCards`,
+`ChipChoice`, `RepeatableList`, `CommandPalette`, `PhotoCapture`, `ChangeList`, `SummaryCard`
+
+**How to use the page and form blocks, with examples and every state: [docs/USAGE.md](docs/USAGE.md).**
 
 ### Date and time rules
 Every date and time component takes the same rule props, so one set of business rules works everywhere:

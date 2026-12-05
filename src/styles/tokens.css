@@ -60,10 +60,10 @@
     --xu-shadow-lg: 0 6px 16px -4px var(--xu-shadow-a), 0 24px 48px -12px var(--xu-shadow-c), inset 0 1px 0 var(--xu-shadow-rim);
 
     /* Glass material — crisp architectural translucency in both light & dark */
-    --xu-glass-bg: light-dark(rgb(255 255 255 / 0.72), rgb(22 22 25 / 0.68));
-    --xu-glass-border: light-dark(rgb(20 20 18 / 0.09), rgb(255 255 255 / 0.11));
-    --xu-glass-field: light-dark(rgb(255 255 255 / 0.68), rgb(255 255 255 / 0.055));
-    --xu-glass-edge: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
+    --xu-glass-bg: light-dark(rgb(255 255 255 / 0.56), rgb(26 26 31 / 0.5));
+    --xu-glass-border: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.13));
+    --xu-glass-field: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07));
+    --xu-glass-edge: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16));
 
     /* Effective surface: solid by default, glassy when glass=true */
     --xu-s-bg: var(--xu-surface);
@@ -97,8 +97,8 @@
     --xu-s-border: var(--xu-glass-border);
     --xu-s-field: var(--xu-glass-field);
     --xu-s-edge: var(--xu-glass-edge);
-    --xu-s-blur: 20px;
-    --xu-s-sat: 145%;
+    --xu-s-blur: 26px;
+    --xu-s-sat: 175%;
   }
   [data-xu-glass="false"] {
     --xu-s-bg: var(--xu-surface);
