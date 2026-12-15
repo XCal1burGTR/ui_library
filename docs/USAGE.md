@@ -11,6 +11,7 @@ or inherit them from `ThemeProvider`. Live examples of every block are in the ca
 - [Combobox (async)](#combobox-async-search) · [Select](#select) · [PhoneInput & CurrencyInput](#phoneinput--currencyinput) · [PhotoCapture](#photocapture)
 - [CommandPalette](#commandpalette) · [ChangeList](#changelist) · [DescriptionList](#descriptionlist) · [SummaryCard](#summarycard)
 - [Banner](#banner) · [AvatarGroup](#avatargroup) · [Changelog & Live Updates](#changelog--live-updates) · [Date and time](#date-and-time) · [Sidebar](#sidebar) · [Weekday picker](#weekday-picker)
+- [Button shapes (futuristic CTAs)](#button-shapes)
 - [Look and feel (Buttons, Glass, Portals, Controls)](#look-and-feel)
 
 ---
@@ -408,6 +409,33 @@ No separate component: use `ToggleGroup` in multiple mode.
   {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => <ToggleGroupItem key={d} value={d} aria-label={d}>{d}</ToggleGroupItem>)}
 </ToggleGroup>
 ```
+
+## Button shapes
+Five futuristic, animated call-to-action styles for landing pages and hero sections. Opt in with `shape`; a `Button` without it is unchanged.
+
+| `shape` | Look | Hover / focus |
+|---|---|---|
+| `cyber` | Chamfered monospace chassis with a plasma edge | Beam fills left to right, a glint sweeps across, edge glows |
+| `quantum` | Solid pill inside an orbiting conic halo | Core brightens, a shockwave ring expands |
+| `liquid` | Outlined pill that morphs its corners | Liquid rises with a moving wave surface and the text inverts |
+| `hologram` | Translucent prism glass, iridescent edge, scanlines | Chromatic text split and a light sweep |
+| `kinetic` | Keycap with a hard shadow | Dark slab slides through, an arrow pushes in, the key presses down on click |
+
+```tsx
+<Button shape="cyber" size="lg">Get started</Button>
+<Button shape="quantum" size="lg" accent="purple">Book a demo</Button>
+<Button shape="liquid" size="lg">Explore solutions</Button>
+<Button shape="hologram" size="lg" glass>Watch the film</Button>
+<Button shape="kinetic" size="lg" trailingIcon={null}>Start free trial</Button>
+```
+
+- **Props that still apply:** `size` (`sm`, `md`, `lg`), `accent`, `mode`, `glass`, `danger`, `loading` (keeps its width), `disabled`, `fullWidth`, `leadingIcon`, `trailingIcon`.
+- **`variant` is ignored** when `shape` is set, because the shape draws its own surface.
+- **Accessibility:** the decorative layers are `aria-hidden`; the real `<button>` keeps its focus ring (the effects are drawn on an inner layer, never by clipping the button). The hover effects also run on keyboard focus.
+- **Motion:** every looping or hover animation is skipped under `prefers-reduced-motion: reduce`, and under Windows high contrast (`forced-colors`) the button falls back to a plain bordered button.
+- **Offline / export:** the styles live in `src/styles/components.css` (section "Futuristic CTA Buttons") and the logic in `src/components/Button/Button.tsx`, so copying the library folder or the exported pack includes them.
+
+---
 
 ## Look and feel
 - **Buttons**: **Precision Capsule** silhouette (`border-radius: 9999px`) with a crisp hairline edge and gentle tactile spring press.

@@ -179,6 +179,14 @@ The code lives in `demo/ExportButton.tsx` and `demo/export/`.
 
 **How to use the page and form blocks, with examples and every state: [docs/USAGE.md](docs/USAGE.md).**
 
+### Futuristic CTA buttons
+`Button` takes an opt-in `shape` for landing-page call-to-action styles: `cyber`, `quantum`, `liquid`, `hologram`, `kinetic`.
+```tsx
+<Button shape="quantum" size="lg">Book a demo</Button>
+```
+They follow `accent`, `mode`, `glass`, `size`, `danger`, `loading` and `disabled`; `variant` is ignored when a shape is set. Animation stops under
+`prefers-reduced-motion`. Details: [docs/USAGE.md](docs/USAGE.md#button-shapes); a live gallery is in the catalogue under **Buttons**.
+
 ### Date and time rules
 Every date and time component takes the same rule props, so one set of business rules works everywhere:
 

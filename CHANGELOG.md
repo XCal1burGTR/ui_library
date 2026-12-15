@@ -2,6 +2,16 @@
 
 All notable changes to Xtremisx UI are documented in this file.
 
+## [0.5.0] - 2026-12-15
+### Added
+- **5 futuristic CTA button shapes** for landing pages: `shape="cyber" | "quantum" | "liquid" | "hologram" | "kinetic"` on `Button` (chamfered plasma beam, orbiting halo, rising liquid fill, prism glass, keycap with sliding slab). Opt-in: a `Button` without `shape` renders exactly as before. Works with `size`, `accent`, `mode`, `glass`, `danger`, `loading`, `disabled`, `fullWidth` and icons; `variant` is ignored when a shape is set.
+- `ButtonShape` type, exported from the package and the Module Federation remote.
+- Catalogue gallery "5 Futuristic CTA Buttons" (Buttons section) with a size switch and a loading / danger / accent / disabled / full-width row. New "Button shapes" guide in `docs/USAGE.md` and README, so the offline export pack documents it in `docs/components/Button.md`.
+- Effects are drawn on an inner layer so the focus ring is never clipped; hover effects also run on keyboard focus; looping animation stops under `prefers-reduced-motion`; `forced-colors` falls back to a plain bordered button.
+
+### Fixed
+- `package.json` description said "6 accents"; the library has 8.
+
 ## [0.4.0] - 2026-12-11
 ### Added
 - **Export components** icon button in the catalogue navbar. One click downloads `xtremisx-ui-components-v<version>.zip`, built on demand from the project's own source, so the library can be used locally and offline.

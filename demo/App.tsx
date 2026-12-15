@@ -63,7 +63,10 @@ interface SidebarEntry {
 const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
   {
     title: 'Actions',
-    items: [{ id: 'buttons', sectionId: 'buttons', label: 'Buttons' }],
+    items: [
+      { id: 'buttons', sectionId: 'buttons', label: 'Buttons' },
+      { id: 'futuristic-buttons', sectionId: 'buttons', label: 'Futuristic CTA Buttons', badge: '5 new', sub: true },
+    ],
   },
   {
     title: 'Toggles & Selection',
@@ -118,6 +121,20 @@ const FUTURISTIC_TOGGLES = [
   { shape: 'hologram' as const, name: 'Holo Prism', tag: 'Iridescent Glass · Scanline', defaultChecked: true },
   { shape: 'kinetic' as const, name: 'Kinetic Reactor', tag: 'Armored Ribs · Conduit Rail', defaultChecked: false },
 ];
+
+/** One tile of the futuristic CTA gallery: name, tag, the live button on a backdrop, and the prop to copy. */
+function CtaTile({ name, tag, shape, children }: { name: string; tag: string; shape: string; children: ReactNode }) {
+  return (
+    <div className="demo-cta-tile">
+      <div>
+        <div style={{ fontWeight: 600, fontSize: '.9375rem', color: 'var(--xu-fg)' }}>{name}</div>
+        <div style={{ fontSize: '.75rem', color: 'var(--xu-muted)', marginTop: 2 }}>{tag}</div>
+      </div>
+      <div className="demo-cta-stage">{children}</div>
+      <code className="demo-chip" style={{ alignSelf: 'flex-start' }}>shape="{shape}"</code>
+    </div>
+  );
+}
 
 function SidebarNav({
   activeId,
@@ -185,7 +202,7 @@ function SidebarNav({
   );
 }
 
-const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.4.0';
+const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.5.0';
 const APP_BUILD_ID = typeof __XU_BUILD_ID__ !== 'undefined' ? __XU_BUILD_ID__ : 'dev';
 
 /* ---------------- theme toolbar ---------------- */
@@ -236,6 +253,7 @@ export function App() {
   const [drawer, setDrawer] = useState(false);
   const [sidebar, setSidebar] = useState(false);
   const [loadingBtn, setLoadingBtn] = useState(false);
+  const [ctaSize, setCtaSize] = useState<'sm' | 'md' | 'lg'>('lg');
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
   const emailError = touched && !/^\S+@\S+\.\S+$/.test(email) ? 'Enter an email like name@company.com' : undefined;
@@ -518,6 +536,63 @@ export function App() {
                       <Button accent="blue" glass variant="outline">glass · blue</Button>
                     </Stack>
                   </Stack>
+
+                  <Card id="futuristic-buttons" data-demo-anchor tabIndex={-1}>
+                    <CardHeader>
+                      <Stack direction={{ base: 'column', md: 'row' }} gap={3} justify="between" align="start" className="xu:md:items-center">
+                        <div>
+                          <Stack direction="row" gap={2} align="center">
+                            <CardTitle>5 Futuristic CTA Buttons</CardTitle>
+                            <Badge variant="solid">New</Badge>
+                          </Stack>
+                          <CardDescription>
+                            Landing-page call-to-action styles. Opt in with <code className="demo-chip">shape</code>; they follow the page accent, light/dark and glass, honour reduced motion, and animate on keyboard focus too.
+                          </CardDescription>
+                        </div>
+                        <SegmentedControl
+                          aria-label="Futuristic button size"
+                          size="sm"
+                          value={ctaSize}
+                          onValueChange={(v) => setCtaSize(v as 'sm' | 'md' | 'lg')}
+                          options={[{ value: 'sm', label: 'SM' }, { value: 'md', label: 'MD' }, { value: 'lg', label: 'LG' }]}
+                        />
+                      </Stack>
+                    </CardHeader>
+                    <CardBody>
+                      <Stack gap={5}>
+                        <Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
+                          <CtaTile name="Cyber Rail" tag="Chamfered · Plasma Beam" shape="cyber">
+                            <Button shape="cyber" size={ctaSize}>Get started</Button>
+                          </CtaTile>
+                          <CtaTile name="Quantum Orbit" tag="Orbiting Halo · Shockwave" shape="quantum">
+                            <Button shape="quantum" size={ctaSize}>Book a demo</Button>
+                          </CtaTile>
+                          <CtaTile name="Liquid Mercury" tag="Rising Fill · Droplet Morph" shape="liquid">
+                            <Button shape="liquid" size={ctaSize}>Explore solutions</Button>
+                          </CtaTile>
+                          <CtaTile name="Holo Prism" tag="Prism Glass · Scanline" shape="hologram">
+                            <Button shape="hologram" size={ctaSize}>Watch the film</Button>
+                          </CtaTile>
+                          <CtaTile name="Kinetic Keycap" tag="Hard Shadow · Slab Slide" shape="kinetic">
+                            <Button shape="kinetic" size={ctaSize}>Start free trial</Button>
+                          </CtaTile>
+                        </Grid>
+                        <div>
+                          <p className="demo-lead" style={{ marginBottom: 8, fontSize: '.75rem' }}>
+                            States and theming: loading keeps the width, danger recolours, accents and disabled still apply.
+                          </p>
+                          <div className="demo-cta-stage" style={{ justifyContent: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                            <Button shape="quantum" size={ctaSize} loading>Saving</Button>
+                            <Button shape="kinetic" size={ctaSize} danger>Delete account</Button>
+                            <Button shape="cyber" size={ctaSize} accent="orange">Orange</Button>
+                            <Button shape="hologram" size={ctaSize} accent="pink">Pink</Button>
+                            <Button shape="liquid" size={ctaSize} accent="green" disabled>Disabled</Button>
+                            <Button shape="kinetic" size={ctaSize} fullWidth>Full width</Button>
+                          </div>
+                        </div>
+                      </Stack>
+                    </CardBody>
+                  </Card>
                 </Stack>
               </Section>
 

@@ -26,6 +26,7 @@ For a deployed remote, build with `PUBLIC_URL=https://host/path/` (trailing slas
 - **Tailwind classes are prefixed `xu:` and there is no global reset**, so the library cannot restyle a host app. Keep it that way.
 - React must stay a `singleton` shared dependency in the federation config, or hooks break in hosts.
 - **Versioning is wired into the build.** `package.json` version and `CHANGELOG.md` (`## [x.y.z] - date` entries) feed `version.json`, which the `Changelog`/`useVersionCheck` component polls. Bump the version and add a changelog entry with each release, or deployed tabs show stale notes.
+- **Release workflow (every push):** develop on `dev`. Each push also gets a `CHANGELOG.md` entry and a `package.json` version bump (patch fix, minor feature). Push `dev`, then merge `dev` into `main` and push `main`, because a push to `main` triggers `.github/workflows/deploy.yml` (GitHub Pages) and that deployed remote is what `hims_frontend` loads. This is the one repo where `main` is updated routinely; fast-forward it from `dev`, never commit on `main` directly.
 - `demo/` is the catalogue site; `demo/export/` builds the downloadable components ZIP in the browser from the project's own source, so changes to folder layout can break the export scanners (`demo/export/jsx.ts`).
 - `package.json` overrides `rollup` with `@rollup/wasm-node` because of an Application Control policy on the author's Windows machine; leave it unless asked.
 - Local `.env` is gitignored (`.env.example` lists ports and `XTREMISX_URL`).
