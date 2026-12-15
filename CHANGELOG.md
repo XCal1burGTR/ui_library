@@ -2,6 +2,12 @@
 
 All notable changes to Xtremisx UI are documented in this file.
 
+## [0.4.0] - 2026-12-11
+### Added
+- **Export components** icon button in the catalogue navbar. One click downloads `xtremisx-ui-components-v<version>.zip`, built on demand from the project's own source, so the library can be used locally and offline.
+- The zip contains the complete library (`src/xtremisx-ui/`, to copy into any React + Tailwind v4 project), a how-to page per component (`docs/components/<Name>.md`: import, working examples from the catalogue, props), `docs/USAGE.md`, `docs/CHANGELOG.md`, a setup `README.md`, and a ready-to-run Vite starter (`npm install && npm run dev`).
+- Dependency-free ZIP writer (`demo/export/zip.ts`) and JSX/TypeScript source scanners (`demo/export/jsx.ts`) that power the export. The export code loads only when the button is clicked, so the catalogue stays light.
+
 ## [0.3.0] - 2026-12-05
 ### Added
 - 5 futuristic animated `Switch` variants (`SwitchShape`: `cyber`, `quantum`, `liquid`, `hologram`, `kinetic`) using `linear()` spring physics, compositor-only animations, unclipped focus rings, `forced-colors` support, and `prefers-reduced-motion` fallbacks.

@@ -10,6 +10,7 @@ import {
 } from '../src';
 import changelogMd from '../CHANGELOG.md?raw';
 import { BlocksDemo } from './Blocks';
+import { ExportButton } from './ExportButton';
 
 const swatch: Record<Accent, string> = {
   purple: '#5b3dd1',
@@ -184,7 +185,7 @@ function SidebarNav({
   );
 }
 
-const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.3.0';
+const APP_VERSION = typeof __XU_VERSION__ !== 'undefined' ? __XU_VERSION__ : '0.4.0';
 const APP_BUILD_ID = typeof __XU_BUILD_ID__ !== 'undefined' ? __XU_BUILD_ID__ : 'dev';
 
 /* ---------------- theme toolbar ---------------- */
@@ -441,6 +442,8 @@ export function App() {
             }))}
             onLinkClick={(item, e) => handleNavClick(item.href, e)}
             actions={(
+              <>
+              <ExportButton />
               <Changelog
                 currentVersion={APP_VERSION}
                 currentBuildId={APP_BUILD_ID}
@@ -450,6 +453,7 @@ export function App() {
                 open={changelogOpen}
                 onOpenChange={setChangelogOpen}
               />
+              </>
             )}
           />
         </div>

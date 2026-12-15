@@ -143,6 +143,24 @@ import { ThemeProvider, Button } from 'xtremisx-ui';
 
 ---
 
+## 4. Export the components as a ZIP (use them locally, offline)
+
+Open the catalogue (`npm run dev`, or the deployed site) and click the **package icon** in the top bar
+("Export all components"). It downloads `xtremisx-ui-components-v<version>.zip` containing:
+
+| Path | What |
+|---|---|
+| `README.md` | Setup and usage, including how to add the library to your own project |
+| `src/xtremisx-ui/` | The whole library. Copy this folder into a React + Tailwind v4 project |
+| `docs/components/<Name>.md` | How to use each component: import, examples, props |
+| `docs/USAGE.md`, `docs/CHANGELOG.md` | The long usage guide and the release notes |
+| `package.json`, `vite.config.ts`, `src/main.tsx`, … | A runnable starter: `npm install && npm run dev` |
+
+The zip is built in the browser from the project's source at click time, so it always matches the version you are viewing.
+The code lives in `demo/ExportButton.tsx` and `demo/export/`.
+
+---
+
 ## Components
 
 **Theme:** `ThemeProvider`, `useTheme`
@@ -207,7 +225,7 @@ src/styles/              tokens.css (themes), components.css, index.css (Tailwin
 src/hooks/               useControllableState, useMediaQuery, useDelayedFlag, …
 src/utils/scope.ts       theme props, cx(), responsive helpers
 federation.exposes.ts    what hosts can import
-demo/                    the catalogue site
+demo/                    the catalogue site (demo/export/ builds the downloadable component ZIP)
 host-example/            a separate app consuming the remote
 ```
 To add a component: create `src/components/Foo/{Foo.tsx,index.ts}`, export it from `src/index.ts`, and add
