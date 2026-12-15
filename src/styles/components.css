@@ -150,9 +150,37 @@
       background: var(--xu-scroll-thumb-hover); background-clip: padding-box;
     }
   }
-  /* Hide scrollbars entirely where a component asks for it (tab strips, carousels) */
-  .xu-scroll-hidden { scrollbar-width: none; }
-  .xu-scroll-hidden::-webkit-scrollbar { display: none; }
+  /* ---------- Scrollbar styles: `data-scrollbar` on any `.xu-scroll` element (ScrollArea sets it from its `scrollbar` prop) ----------
+     thin    = the default above (slim, accent-tinted).
+     rail    = wide always-visible bar with a track groove. WebKit/Blink get a rounded thumb through ::-webkit-scrollbar (which only applies while
+               scrollbar-width/-color are `auto`); Firefox gets the standard properties.
+     overlay = slim bar that is transparent until hover, focus or scroll (ScrollArea flags `data-scrolling`).
+     Always native scrolling, so wheel, touch, keyboard and assistive tech are untouched. */
+  .xu-scroll[data-scrollbar="rail"] { scrollbar-width: auto; scrollbar-color: auto; scrollbar-gutter: stable; }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar { width: 14px; height: 14px; }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar-track { margin: 3px; border-radius: 999px; background: color-mix(in oklab, var(--xu-fg) 7%, transparent); box-shadow: inset 0 0 0 1px var(--xu-border); }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar-thumb { min-width: 44px; min-height: 44px; border-radius: 999px; border: 3px solid transparent; background: color-mix(in oklab, var(--xu-muted) 70%, transparent); background-clip: padding-box; }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar-thumb:hover { background: var(--xu-accent); background-clip: padding-box; }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar-thumb:active { background: var(--xu-accent-solid); background-clip: padding-box; }
+  .xu-scroll[data-scrollbar="rail"]::-webkit-scrollbar-corner { background: transparent; }
+  @supports (-moz-appearance: none) {
+    .xu-scroll[data-scrollbar="rail"] { scrollbar-width: auto; scrollbar-color: color-mix(in oklab, var(--xu-muted) 70%, transparent) color-mix(in oklab, var(--xu-fg) 7%, transparent); }
+  }
+
+  .xu-scroll[data-scrollbar="overlay"] { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .xu-scroll[data-scrollbar="overlay"]:is(:hover, :focus-within, [data-scrolling]) { scrollbar-color: var(--xu-scroll-thumb) transparent; }
+  @supports not (scrollbar-color: auto) {
+    .xu-scroll[data-scrollbar="overlay"]::-webkit-scrollbar-thumb { background: transparent; background-clip: padding-box; }
+    .xu-scroll[data-scrollbar="overlay"]:is(:hover, :focus-within, [data-scrolling])::-webkit-scrollbar-thumb { background: var(--xu-scroll-thumb); background-clip: padding-box; }
+  }
+  /* Touch screens already draw their own overlay bars: leave them alone. */
+  @media (pointer: coarse) {
+    .xu-scroll[data-scrollbar="overlay"] { scrollbar-color: var(--xu-scroll-thumb) transparent; }
+  }
+  /* Windows high contrast: let the system draw every bar. */
+  @media (forced-colors: active) {
+    .xu-scroll[data-scrollbar] { scrollbar-color: auto; scrollbar-width: auto; }
+  }
 
   /* ---------- Subtle motion ---------- */
   @media (prefers-reduced-motion: no-preference) {
@@ -161,8 +189,6 @@
     .xu-shimmer { background-image: linear-gradient(90deg, transparent 0%, var(--xu-shimmer) 50%, transparent 100%); background-size: 220% 100%; animation: xu-shimmer 1.7s ease-in-out infinite; }
     .xu-dot { animation: xu-dot 1.1s ease-in-out infinite both; }
     .xu-indeterminate { animation: xu-indeterminate 1.5s var(--xu-ease) infinite; }
-    .xu-press { transition: transform 120ms var(--xu-ease); }
-    .xu-press:active:not(:disabled) { transform: scale(0.97); }
   }
   @keyframes xu-enter { from { opacity: 0; transform: translateY(-4px); } }
   @keyframes xu-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
@@ -1206,6 +1232,11 @@
   .xu-btn[data-shape="kinetic"]:is(:hover, :focus-visible):not(:disabled):not([aria-busy="true"]) .xu-btn-label::after { width: 1.1em; margin-left: 0; opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
     .xu-btn[data-shape="kinetic"]:active:not(:disabled):not([aria-busy="true"]) { transform: none; translate: 0 3px; box-shadow: 0 1px 0 color-mix(in oklab, var(--a-solid) 55%, #000); }
+  }
+  /* Idle looping effects (halo spin, wave drift, prism drift, scanlines) stay paused until hover or keyboard focus, so a page of CTAs costs nothing at rest. */
+  @media (prefers-reduced-motion: no-preference) {
+    .xu-btn[data-shape] .xu-btn-fx > i:is(:first-child, :last-child) { animation-play-state: paused; }
+    .xu-btn[data-shape]:is(:hover, :focus-visible) .xu-btn-fx > i:is(:first-child, :last-child) { animation-play-state: running; }
   }
   @media (prefers-reduced-motion: reduce) {
     .xu-btn[data-shape] .xu-btn-fx > i, .xu-btn[data-shape] .xu-btn-label::after { transition: none !important; }

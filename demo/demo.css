@@ -141,3 +141,31 @@ body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     radial-gradient(90% 120% at 100% 100%, color-mix(in oklab, var(--xu-accent-solid) 16%, transparent), transparent 62%),
     light-dark(#eef1f8, #0b0d14);
 }
+
+/* Button lab: spinner picker + two-column layout */
+.demo-spinner-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.625rem; }
+.demo-spinner-card {
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.875rem 0.5rem; cursor: pointer;
+  border-radius: 0.75rem; border: 1px solid var(--xu-s-border); color: var(--xu-fg); font: inherit;
+  background: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.025));
+  transition: border-color 150ms var(--xu-ease), background-color 150ms var(--xu-ease);
+}
+.demo-spinner-card:hover { border-color: var(--xu-accent); }
+.demo-spinner-card[data-selected] {
+  border-color: var(--xu-accent); box-shadow: 0 0 0 1px var(--xu-accent);
+  background: color-mix(in oklab, var(--xu-accent) 9%, transparent);
+}
+.demo-spinner-glyph { display: flex; align-items: center; justify-content: center; height: 2.75rem; }
+.demo-spinner-name { font-weight: 600; font-size: 0.8125rem; }
+.demo-spinner-note { font-size: 0.6875rem; color: var(--xu-muted); }
+.demo-lab-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 64rem) { .demo-lab-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.demo-lab-code { align-self: flex-start; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+
+/* Generic Lab (every section's playground) */
+.demo-lab-stage {
+  display: flex; align-items: center; justify-content: center; padding: 1.5rem 1.25rem; border-radius: 0.75rem;
+  border: 1px solid var(--xu-s-border); background: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.03));
+}
+.demo-lab-preview { width: 100%; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+.demo-lab-preview > * { max-width: 100%; }

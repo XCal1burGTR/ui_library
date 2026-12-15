@@ -12,6 +12,8 @@ or inherit them from `ThemeProvider`. Live examples of every block are in the ca
 - [CommandPalette](#commandpalette) · [ChangeList](#changelist) · [DescriptionList](#descriptionlist) · [SummaryCard](#summarycard)
 - [Banner](#banner) · [AvatarGroup](#avatargroup) · [Changelog & Live Updates](#changelog--live-updates) · [Date and time](#date-and-time) · [Sidebar](#sidebar) · [Weekday picker](#weekday-picker)
 - [Button shapes (futuristic CTAs)](#button-shapes)
+- [Button loading spinners](#button-loading-spinners)
+- [Scrollbars (ScrollArea)](#scrollbars-scrollarea)
 - [Look and feel (Buttons, Glass, Portals, Controls)](#look-and-feel)
 
 ---
@@ -434,6 +436,71 @@ Five futuristic, animated call-to-action styles for landing pages and hero secti
 - **Accessibility:** the decorative layers are `aria-hidden`; the real `<button>` keeps its focus ring (the effects are drawn on an inner layer, never by clipping the button). The hover effects also run on keyboard focus.
 - **Motion:** every looping or hover animation is skipped under `prefers-reduced-motion: reduce`, and under Windows high contrast (`forced-colors`) the button falls back to a plain bordered button.
 - **Offline / export:** the styles live in `src/styles/components.css` (section "Futuristic CTA Buttons") and the logic in `src/components/Button/Button.tsx`, so copying the library folder or the exported pack includes them.
+
+---
+
+## Button loading spinners
+`loading` shows a spinner in the middle of the button, keeps the button's width, ignores clicks and sets `aria-busy`. Choose which of the six
+loaders it uses with `loadingVariant` (same names as `Spinner`'s `variant`). It works on the default pill and on all five `shape`s.
+
+| `loadingVariant` | Looks like |
+|---|---|
+| `bars` (default) | Three bars that rise in sequence |
+| `comet` | A ring with a fading tail and a bright head |
+| `pulse` | A core with expanding sonar rings |
+| `dots` | Three bouncing dots |
+| `orbit` | A rotating arc with an orbiting dot |
+| `ring` | A classic rotating arc |
+
+```tsx
+const [saving, setSaving] = useState(false);
+
+<Button
+  shape="cyber"
+  size="lg"
+  loading={saving}
+  loadingVariant="comet"
+  loadingLabel="Saving your changes"   // read out by screen readers
+  onClick={async () => { setSaving(true); await save(); setSaving(false); }}
+>
+  Save
+</Button>
+
+<Spinner variant="pulse" size="lg" label="Loading orders" />   {/* the same loaders, standalone */}
+```
+
+- **Try it:** the catalogue's **Button lab** (top of the Buttons section) lets you pick a button style, its size and options, and a spinner, then click the button to watch the animation. It prints the matching JSX.
+- **Colour:** the spinner uses the button's text colour, so it follows `accent`, `danger`, `mode` and `glass`. The standalone `Spinner` uses the accent.
+- **Motion:** under `prefers-reduced-motion: reduce` the loaders stop moving (a still or slowly fading shape); the screen-reader label still says it is loading.
+
+---
+
+## Scrollbars (ScrollArea)
+`ScrollArea` keeps the browser's own scrolling (mouse wheel, touch, keyboard, screen readers) and only restyles the bar. Pick one of three looks with `scrollbar`, for vertical or `horizontal` content.
+
+| `scrollbar` | Look | Use it for |
+|---|---|---|
+| `thin` (default) | Slim bar tinted with the accent | Most panels, lists and menus |
+| `rail` | Wide, always visible, with a track groove and a rounded thumb | Long documents, data panes, anywhere people need to grab the bar |
+| `overlay` | Hidden until you hover, focus or scroll | Dense layouts, side panels, chat and activity feeds |
+
+```tsx
+<ScrollArea aria-label="Release notes" maxHeight="12rem" scrollbar="rail">…</ScrollArea>
+
+<ScrollArea aria-label="Filters" horizontal scrollbar="overlay">
+  <div style={{ display: 'flex', gap: 8, width: 'max-content' }}>…</div>
+</ScrollArea>
+
+<ScrollArea aria-label="Results" maxHeight="20rem" contain>…</ScrollArea>   {/* don't scroll the page when this one reaches its end */}
+```
+
+- **Accessible name:** `aria-label` is required. The area is focusable (it has a focus ring), so keyboard users can scroll it with the arrow, Page and Home/End keys.
+- **Edge fades:** soft fades show only while there is more content in that direction.
+- **`contain`:** sets `overscroll-behavior: contain`, the right choice for a scroller inside a scrolling page or a dialog.
+- **Any element:** give it the `xu-scroll` class and a `data-scrollbar="thin | rail | overlay"` attribute, and set `overflow` yourself. Every `xu-scroll` element inside the library (dialogs, drawers, menus, textareas) uses the default.
+- **Touch and high contrast:** touch screens keep their own overlay bars, and Windows high contrast mode lets the system draw every bar.
+- **Browsers:** the standard `scrollbar-width` / `scrollbar-color` properties are used (Chrome 121+, Firefox, Safari 18.2+). The rail's rounded thumb uses `::-webkit-scrollbar` in Chrome, Edge and older Safari; Firefox shows the same bar with the standard properties.
+- **Try it:** the catalogue's **Display** section has a "Scrollbars" card with all three, vertical and horizontal, and a Scroll area option in the Display lab.
 
 ---
 

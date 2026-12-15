@@ -16,7 +16,12 @@
       "import": "./dist-lib/xtremisx-ui.js",
       "require": "./dist-lib/xtremisx-ui.cjs"
     },
-    "./styles.css": "./dist-lib/xtremisx-ui.css"
+    "./styles.css": "./dist-lib/xtremisx-ui.css",
+    "./*": {
+      "types": "./dist-lib/components/*/index.d.ts",
+      "import": "./dist-lib/components/*.js",
+      "require": "./dist-lib/components/*.cjs"
+    }
   },
   "files": [
     "dist-lib"

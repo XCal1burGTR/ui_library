@@ -11,6 +11,8 @@ import {
 import changelogMd from '../CHANGELOG.md?raw';
 import { BlocksDemo } from './Blocks';
 import { ExportButton } from './ExportButton';
+import { ButtonLab } from './ButtonLab';
+import { BlocksLab, DataLab, DatesLab, DisplayLab, FeedbackLab, FieldsLab, FormsLab, NavigationLab, TogglesLab } from './labs';
 
 const swatch: Record<Accent, string> = {
   purple: '#5b3dd1',
@@ -23,7 +25,7 @@ const swatch: Record<Accent, string> = {
   black: 'light-dark(#181817, #ededef)',
 };
 
-function Section({ id, title, lead, active, children }: { id: string; title: string; lead: string; active?: boolean; children: ReactNode }) {
+function Section({ id, title, lead, active, lab, children }: { id: string; title: string; lead: string; active?: boolean; lab?: ReactNode; children: ReactNode }) {
   return (
     <section
       id={id}
@@ -34,6 +36,7 @@ function Section({ id, title, lead, active, children }: { id: string; title: str
     >
       <h2 id={`${id}-h`} className="demo-h2">{title}</h2>
       <p className="demo-lead">{lead}</p>
+      {lab && <div style={{ marginBottom: '1.5rem' }}>{lab}</div>}
       {children}
     </section>
   );
@@ -65,6 +68,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
     title: 'Actions',
     items: [
       { id: 'buttons', sectionId: 'buttons', label: 'Buttons' },
+      { id: 'button-lab', sectionId: 'buttons', label: 'Button lab & spinners', badge: 'new', sub: true },
       { id: 'futuristic-buttons', sectionId: 'buttons', label: 'Futuristic CTA Buttons', badge: '5 new', sub: true },
     ],
   },
@@ -72,6 +76,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
     title: 'Toggles & Selection',
     items: [
       { id: 'controls', sectionId: 'controls', label: 'Overview' },
+      { id: 'toggles-lab', sectionId: 'controls', label: 'Toggles lab', badge: 'new', sub: true },
       { id: 'futuristic-toggles', sectionId: 'controls', label: 'Futuristic Toggles', badge: '5 new', sub: true },
       { id: 'classic-switches', sectionId: 'controls', label: 'Classic Switches', sub: true },
       { id: 'checkboxes', sectionId: 'controls', label: 'Checkbox & Group', sub: true },
@@ -84,28 +89,37 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
     title: 'Forms & Dates',
     items: [
       { id: 'forms', sectionId: 'forms', label: 'Forms & Inputs' },
+      { id: 'forms-lab', sectionId: 'forms', label: 'Inputs lab', badge: 'new', sub: true },
       { id: 'combobox-card', sectionId: 'forms', label: 'Combobox & MultiSelect', sub: true },
       { id: 'text-inputs-card', sectionId: 'forms', label: 'Phone, Currency & Tags', sub: true },
       { id: 'otp-upload-card', sectionId: 'forms', label: 'OTP & FileUpload', sub: true },
       { id: 'fields', sectionId: 'fields', label: 'Field States' },
+      { id: 'fields-lab', sectionId: 'fields', label: 'Field states lab', badge: 'new', sub: true },
       { id: 'datetime', sectionId: 'datetime', label: 'Date & Time Pickers' },
+      { id: 'dates-lab', sectionId: 'datetime', label: 'Date & time lab', badge: 'new', sub: true },
     ],
   },
   {
     title: 'Feedback & Display',
     items: [
       { id: 'feedback', sectionId: 'feedback', label: 'Feedback & Overlays' },
+      { id: 'feedback-lab', sectionId: 'feedback', label: 'Feedback lab', badge: 'new', sub: true },
       { id: 'menus-progress-card', sectionId: 'feedback', label: 'Menus, Spinner & Stepper', sub: true },
       { id: 'display', sectionId: 'display', label: 'Display & Utilities' },
+      { id: 'display-lab', sectionId: 'display', label: 'Display lab', badge: 'new', sub: true },
+      { id: 'scrollbars', sectionId: 'display', label: 'Scrollbars', badge: '3 new', sub: true },
       { id: 'stats-timeline-card', sectionId: 'display', label: 'Stats, Timeline & Media', sub: true },
       { id: 'data', sectionId: 'data', label: 'Table & Empty States' },
+      { id: 'data-lab', sectionId: 'data', label: 'States lab', badge: 'new', sub: true },
     ],
   },
   {
     title: 'Layout & Blocks',
     items: [
       { id: 'navigation', sectionId: 'navigation', label: 'Breadcrumb & Sidebar' },
+      { id: 'navigation-lab', sectionId: 'navigation', label: 'Navigation lab', badge: 'new', sub: true },
       { id: 'blocks', sectionId: 'blocks', label: 'Page & Form Blocks' },
+      { id: 'blocks-lab', sectionId: 'blocks', label: 'Blocks lab', badge: 'new', sub: true },
     ],
   },
 ];
@@ -511,6 +525,7 @@ export function App() {
 
               <Section id="buttons" title="Buttons" active={activeSection === 'buttons'} lead="Four variants, three sizes, loading that keeps its width, icon-only, danger. Targets grow to 44px on touch screens.">
                 <Stack gap={4}>
+                  <ButtonLab />
                   <Stack direction="row" wrap gap={3} align="center">
                     <Button>Solid</Button>
                     <Button variant="soft">Soft</Button>
@@ -596,7 +611,7 @@ export function App() {
                 </Stack>
               </Section>
 
-              <Section id="controls" title="Toggles, switches & checkboxes" active={activeSection === 'controls'} lead="Five futuristic animated switches, classic switches, checkboxes, radio groups, toggle buttons, segmented controls, sliders, ratings and chips — organized together.">
+              <Section id="controls" lab={<TogglesLab />} title="Toggles, switches & checkboxes" active={activeSection === 'controls'} lead="Five futuristic animated switches, classic switches, checkboxes, radio groups, toggle buttons, segmented controls, sliders, ratings and chips — organized together.">
                 <Stack gap={6}>
                   <Card id="futuristic-toggles" data-demo-anchor tabIndex={-1}>
                     <CardHeader>
@@ -743,7 +758,7 @@ export function App() {
                       </CardBody>
                     </Card>
 
-                    <Card id="sliders-rating" data-demo-anchor tabIndex={-1} className="xu:md:col-span-2">
+                    <Card id="sliders-rating" data-demo-anchor tabIndex={-1} style={{ gridColumn: '1 / -1' }}>
                       <CardHeader><CardTitle>Sliders, rating & chips</CardTitle></CardHeader>
                       <CardBody>
                         <Grid columns={{ base: 1, md: 2 }} gap={6}>
@@ -762,7 +777,7 @@ export function App() {
                 </Stack>
               </Section>
 
-              <Section id="forms" title="Forms & inputs" active={activeSection === 'forms'} lead="Labels, hints and errors are wired with ids so screen readers read them as one unit. Validation appears on blur, not on the first keystroke.">
+              <Section id="forms" lab={<FormsLab />} title="Forms & inputs" active={activeSection === 'forms'} lead="Labels, hints and errors are wired with ids so screen readers read them as one unit. Validation appears on blur, not on the first keystroke.">
                 <Grid columns={{ base: 1, md: 2 }} gap={{ base: 4, md: 6 }}>
                   <Card>
                     <CardHeader><CardTitle>Account</CardTitle><CardDescription>Inline validation, hints and required marks.</CardDescription></CardHeader>
@@ -821,7 +836,7 @@ export function App() {
                 </Grid>
               </Section>
 
-              <Section id="fields" title="Field states" active={activeSection === 'fields'} lead="Every field shows its error, success and hint the same way: coloured border, status icon and a message tied to the input for screen readers.">
+              <Section id="fields" lab={<FieldsLab />} title="Field states" active={activeSection === 'fields'} lead="Every field shows its error, success and hint the same way: coloured border, status icon and a message tied to the input for screen readers.">
                 <Grid columns={{ base: 1, md: 2 }} gap={{ base: 4, md: 6 }}>
                   <Card>
                     <CardBody>
@@ -854,7 +869,7 @@ export function App() {
                 </Grid>
               </Section>
 
-              <Section id="datetime" title="Date & time" active={activeSection === 'datetime'} lead="Date, time, date-time, date range and date-time range. Popover on tablets and desktops, bottom sheet on phones. Arrow keys, Home/End and PageUp/PageDown work in the calendar.">
+              <Section id="datetime" lab={<DatesLab />} title="Date & time" active={activeSection === 'datetime'} lead="Date, time, date-time, date range and date-time range. Popover on tablets and desktops, bottom sheet on phones. Arrow keys, Home/End and PageUp/PageDown work in the calendar.">
                 <Grid columns={{ base: 1, md: 2, lg: 3 }} gap={{ base: 4, md: 6 }}>
                   <Card>
                     <CardHeader><CardTitle>Date picker</CardTitle><CardDescription>Popover on desktop, bottom sheet on phones.</CardDescription></CardHeader>
@@ -904,7 +919,7 @@ export function App() {
                 </Grid>
               </Section>
 
-              <Section id="feedback" title="Feedback & overlays" active={activeSection === 'feedback'} lead="Banners, alerts, toasts, dialogs, drawers, menus, spinners, progress and steppers.">
+              <Section id="feedback" lab={<FeedbackLab />} title="Feedback & overlays" active={activeSection === 'feedback'} lead="Banners, alerts, toasts, dialogs, drawers, menus, spinners, progress and steppers.">
                 <Stack gap={5}>
                   {showBanner && (
                     <Banner status="warning" title="Read-only window" action={<Button size="sm" variant="outline" onClick={() => toast.toast({ title: 'Billing window: Sunday 02:00–03:00 IST', status: 'info' })}>Details</Button>} onDismiss={() => setShowBanner(false)}>Billing maintenance runs Sunday 02:00–03:00 IST.</Banner>
@@ -966,7 +981,7 @@ export function App() {
                 </Drawer>
               </Section>
 
-              <Section id="display" title="Display & utilities" active={activeSection === 'display'} lead="Cards, badges, avatars, tabs, accordion, typography, stats, timeline, images, progress rings, copy, confirm, collapsible and scroll areas.">
+              <Section id="display" lab={<DisplayLab />} title="Display & utilities" active={activeSection === 'display'} lead="Cards, badges, avatars, tabs, accordion, typography, stats, timeline, images, progress rings, copy, confirm, collapsible and scroll areas.">
                 <Stack gap={6}>
                   <Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
                     <Card interactive tabIndex={0}>
@@ -1063,14 +1078,41 @@ export function App() {
                         </Stack>
                       </CardBody>
                     </Card>
-                    <Card>
-                      <CardHeader><CardTitle>Scroll area</CardTitle><CardDescription>Themed scrollbar, keyboard focus, edge fades.</CardDescription></CardHeader>
+                    <Card id="scrollbars" data-demo-anchor tabIndex={-1} style={{ gridColumn: '1 / -1' }}>
+                      <CardHeader>
+                        <Stack direction="row" gap={2} align="center">
+                          <CardTitle>Scrollbars: 3 styles, vertical and horizontal</CardTitle>
+                          <Badge variant="solid">New</Badge>
+                        </Stack>
+                        <CardDescription>
+                          <code className="demo-chip">ScrollArea</code> keeps native scrolling (wheel, touch, keyboard, screen readers) and restyles the bar with <code className="demo-chip">scrollbar</code>. Each area is keyboard focusable and fades its edges while there is more to see.
+                        </CardDescription>
+                      </CardHeader>
                       <CardBody>
-                        <ScrollArea aria-label="Release notes" maxHeight="9rem">
-                          <Stack gap={2}>
-                            {Array.from({ length: 14 }, (_, i) => <Text key={i} size="sm" tone={i % 3 ? 'default' : 'muted'}>v0.{14 - i} · Improvements and fixes number {i + 1}.</Text>)}
-                          </Stack>
-                        </ScrollArea>
+                        <Grid columns={{ base: 1, md: 3 }} gap={5}>
+                          {([
+                            { kind: 'thin', name: 'Thin', note: 'Slim accent-tinted bar. The default.' },
+                            { kind: 'rail', name: 'Rail', note: 'Wide track with a rounded thumb. Easiest to grab, always visible.' },
+                            { kind: 'overlay', name: 'Overlay', note: 'Hidden until you hover, focus or scroll. Least noise.' },
+                          ] as const).map(({ kind, name, note }) => (
+                            <Stack key={kind} gap={3}>
+                              <div>
+                                <div style={{ fontWeight: 600, fontSize: '.9375rem' }}>{name} <code className="demo-chip">scrollbar="{kind}"</code></div>
+                                <div className="demo-lead" style={{ fontSize: '.75rem', marginTop: 2 }}>{note}</div>
+                              </div>
+                              <ScrollArea aria-label={`${name} scrollbar, vertical`} scrollbar={kind} maxHeight="9rem">
+                                <Stack gap={2} style={{ paddingRight: 8 }}>
+                                  {Array.from({ length: 14 }, (_, i) => <Text key={i} size="sm" tone={i % 3 ? 'default' : 'muted'}>v0.{14 - i} · Improvements and fixes number {i + 1}.</Text>)}
+                                </Stack>
+                              </ScrollArea>
+                              <ScrollArea aria-label={`${name} scrollbar, horizontal`} scrollbar={kind} horizontal>
+                                <div style={{ display: 'flex', gap: 8, width: 'max-content', paddingBottom: 10 }}>
+                                  {Array.from({ length: 12 }, (_, i) => <Badge key={i} variant={i % 2 ? 'soft' : 'outline'}>Item {i + 1}</Badge>)}
+                                </div>
+                              </ScrollArea>
+                            </Stack>
+                          ))}
+                        </Grid>
                       </CardBody>
                     </Card>
                   </Grid>
@@ -1088,7 +1130,7 @@ export function App() {
                 />
               </Section>
 
-              <Section id="data" title="Data & states" active={activeSection === 'data'} lead="Table with sorting, skeleton loading, error and empty states. Rows become cards below 640px. Resize the window to see it.">
+              <Section id="data" lab={<DataLab />} title="Data & states" active={activeSection === 'data'} lead="Table with sorting, skeleton loading, error and empty states. Rows become cards below 640px. Resize the window to see it.">
                 <Stack gap={4}>
                   <Stack direction="row" wrap gap={2}>
                     {(['data', 'loading', 'error', 'empty'] as const).map((m) => (
@@ -1136,7 +1178,7 @@ export function App() {
                 </Grid>
               </Section>
 
-              <Section id="navigation" title="Navigation" active={activeSection === 'navigation'} lead="Breadcrumb collapses to a single back link on phones. The sidebar is a column from 1024px and a drawer below.">
+              <Section id="navigation" lab={<NavigationLab />} title="Navigation" active={activeSection === 'navigation'} lead="Breadcrumb collapses to a single back link on phones. The sidebar is a column from 1024px and a drawer below.">
                 <Stack gap={5}>
                   <Breadcrumb items={[{ label: 'Home', href: '#' }, { label: 'Projects', href: '#' }, { label: 'Xtremisx', href: '#' }, { label: 'Settings' }]} />
                   <Card padding="none" style={{ overflow: 'hidden' }}>
@@ -1161,7 +1203,7 @@ export function App() {
                 </Stack>
               </Section>
 
-              <Section id="blocks" title="Page & form blocks" active={activeSection === 'blocks'} lead="The pieces every screen is built from: page header, list page with filters and states, command palette, choice cards, repeatable rows, section cards, form drawer, async combobox, photo capture, change list and summary card.">
+              <Section id="blocks" lab={<BlocksLab />} title="Page & form blocks" active={activeSection === 'blocks'} lead="The pieces every screen is built from: page header, list page with filters and states, command palette, choice cards, repeatable rows, section cards, form drawer, async combobox, photo capture, change list and summary card.">
                 <BlocksDemo />
               </Section>
             </Stack>

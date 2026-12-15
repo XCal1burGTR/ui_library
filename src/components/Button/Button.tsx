@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
+import { SpinnerGlyph, type SpinnerVariant } from '../Spinner/Spinner';
 
 /** Futuristic call-to-action styles: `cyber` (chamfered plasma beam), `quantum` (orbiting halo), `liquid` (rising fill), `hologram` (prism glass), `kinetic` (keycap slab + arrow). */
 export type ButtonShape = 'cyber' | 'quantum' | 'liquid' | 'hologram' | 'kinetic';
@@ -19,6 +20,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Sc
   loading?: boolean;
   /** Text announced to screen readers while loading. */
   loadingLabel?: string;
+  /** Which loader to show while `loading`: `bars` (default), `comet`, `pulse`, `dots`, `orbit` or `ring`. Same set as `Spinner`'s `variant`. */
+  loadingVariant?: SpinnerVariant;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
   /** Stretch to the container (handy on phones). */
@@ -46,19 +49,10 @@ const iconSizes = {
   lg: 'xu:size-12 xu:px-0',
 };
 
-/** Three precision bars that rise in sequence while loading. */
-function Bars() {
-  return (
-    <span className="xu-bars xu:text-base" aria-hidden="true">
-      <i /><i /><i />
-    </span>
-  );
-}
-
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(props, ref) {
   const [scope, rest] = splitScope(props);
   const {
-    variant = 'solid', shape, size = 'md', loading = false, loadingLabel = 'Loading', leadingIcon, trailingIcon,
+    variant = 'solid', shape, size = 'md', loading = false, loadingLabel = 'Loading', loadingVariant = 'bars', leadingIcon, trailingIcon,
     fullWidth, iconOnly, danger, className, children, disabled, type = 'button', onClick, ...native
   } = rest;
 
@@ -91,7 +85,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       </span>
       {loading && (
         <span className="xu:absolute xu:inset-0 xu:inline-flex xu:items-center xu:justify-center">
-          <Bars />
+          <span className="xu:inline-flex xu:items-center xu:text-base"><SpinnerGlyph variant={loadingVariant} size="sm" /></span>
           <span className="xu-sr-only">{loadingLabel}</span>
         </span>
       )}

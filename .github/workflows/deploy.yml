@@ -36,7 +36,11 @@ jobs:
 
       # Pages serves project sites from /<repo>/, so every chunk URL must carry that prefix.
       # GitHub Pages hostnames are lowercase.
+      # EXPORT_PASSCODE_HASH (repository secret) = SHA-256 hex of the 6-digit export passcode. If it is not set the
+      # deployed catalogue keeps "Export all components" locked.
       - name: Build
+        env:
+          VITE_EXPORT_PASSCODE_HASH: ${{ secrets.EXPORT_PASSCODE_HASH }}
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           REPO="${GITHUB_REPOSITORY#*/}"

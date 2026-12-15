@@ -382,7 +382,7 @@ export function Changelog(props: ChangelogProps) {
         <div
           {...scopeAttrs(scope)}
           className={cx(
-            'xu-changelog-trigger xu:inline-flex xu:items-center xu:rounded-full xu:border xu:border-border xu:bg-surface-2/80 xu:p-0.5 xu:text-xs xu:transition-colors',
+            'xu:inline-flex xu:items-center xu:rounded-full xu:border xu:border-border xu:bg-surface-2/80 xu:p-0.5 xu:text-xs xu:transition-colors',
             vc.updateAvailable && 'xu:border-accent/40 xu:bg-accent-soft/60',
             className,
           )}

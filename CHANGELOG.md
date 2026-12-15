@@ -4,13 +4,26 @@ All notable changes to Xtremisx UI are documented in this file.
 
 ## [0.5.0] - 2026-12-15
 ### Added
-- **5 futuristic CTA button shapes** for landing pages: `shape="cyber" | "quantum" | "liquid" | "hologram" | "kinetic"` on `Button` (chamfered plasma beam, orbiting halo, rising liquid fill, prism glass, keycap with sliding slab). Opt-in: a `Button` without `shape` renders exactly as before. Works with `size`, `accent`, `mode`, `glass`, `danger`, `loading`, `disabled`, `fullWidth` and icons; `variant` is ignored when a shape is set.
-- `ButtonShape` type, exported from the package and the Module Federation remote.
-- Catalogue gallery "5 Futuristic CTA Buttons" (Buttons section) with a size switch and a loading / danger / accent / disabled / full-width row. New "Button shapes" guide in `docs/USAGE.md` and README, so the offline export pack documents it in `docs/components/Button.md`.
-- Effects are drawn on an inner layer so the focus ring is never clipped; hover effects also run on keyboard focus; looping animation stops under `prefers-reduced-motion`; `forced-colors` falls back to a plain bordered button.
+- **5 futuristic CTA button shapes** for landing pages: `shape="cyber" | "quantum" | "liquid" | "hologram" | "kinetic"` on `Button` (chamfered plasma beam, orbiting halo, rising liquid fill, prism glass, keycap with sliding slab). Opt-in: a `Button` without `shape` renders exactly as before. Works with `size`, `accent`, `mode`, `glass`, `danger`, `loading`, `disabled`, `fullWidth` and icons; `variant` is ignored when a shape is set. New exported type `ButtonShape`. Effects live on an inner layer so the focus ring is never clipped; hover effects also run on keyboard focus; `prefers-reduced-motion` and `forced-colors` are respected.
+- **`loadingVariant` on `Button`**: pick the loading animation (`bars` default, `comet`, `pulse`, `dots`, `orbit`, `ring`) for any button, including all five shapes. New exported type `SpinnerVariant`.
+- **A "lab" at the top of every catalogue section** (Buttons, Toggles, Inputs, Field states, Date & time, Feedback, Display, States, Navigation, Blocks). Pick the component or style first, then only the props that apply to it, and watch the live preview with the JSX that produces it. The Button lab also lets you click a button to watch each loading spinner. Each lab has a sidebar entry.
+- **Passcode-protected export.** "Export all components" now asks for a 6-digit passcode (`OtpInput` in a `Dialog`) before it builds or downloads the ZIP. Only the SHA-256 hash is configured, through `VITE_EXPORT_PASSCODE_HASH` (`.env`, see `.env.example`; the deploy workflow reads the `EXPORT_PASSCODE_HASH` repository secret). No hash means the export stays locked; five wrong tries lock it for a minute. It is a client-side deterrent, not access control.
+- **3 scrollbar styles for `ScrollArea`**, vertical and horizontal: `scrollbar="thin" | "rail" | "overlay"` (slim accent-tinted bar, wide always-visible rail with a track and rounded thumb, and a bar that appears only on hover, focus or scroll). All keep native scrolling. New `contain` prop (`overscroll-behavior: contain`). The CSS works on any `.xu-scroll` element through `data-scrollbar`; touch screens and Windows high contrast keep the system bars. Catalogue: a "Scrollbars" card in Display and a Scroll area option in the Display lab.
+- **Import one component at a time from the npm package**: `import { Button } from 'xtremisx-ui/Button'` (every exposed component has a subpath, ESM and CJS, with types). The root import still works.
+- Docs: "Button shapes" and "Button loading spinners" in `docs/USAGE.md` and the README; both are included in the offline export pack's `docs/components/Button.md`.
+
+### Changed
+- `xtremisx-ui` npm build is now split per component. The root `xtremisx-ui.js` entry is about 7 kB of re-exports instead of one 307 kB file, so bundlers include only the components that are used.
+- `Spinner` and `Button` (loading) share one internal glyph implementation. The default loading look is unchanged.
+- Shaped buttons keep their looping effects (halo spin, wave drift, prism drift, scanlines) paused until hover or keyboard focus, so a page of CTAs costs nothing while idle.
+- Dark-mode muted text (`--xu-muted`) is a little lighter (`#8e8e93` to `#9a9aa0`) so secondary text and the toggle-button labels reach 4.5:1 on glass surfaces.
 
 ### Fixed
+- Dev server: `useToast must be used inside <ToastProvider>` after a hot reload (or when a host and a remote each bundle a copy). The toast context is now shared through a registered global symbol, so every copy of the module sees the same provider.
 - `package.json` description said "6 accents"; the library has 8.
+
+### Removed
+- Unused CSS classes `.xu-press` and `.xu-scroll-hidden`, and class names with no rule (`xu-nav-links`, `xu-changelog-trigger`).
 
 ## [0.4.0] - 2026-12-11
 ### Added

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { federation } from '@module-federation/vite';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { exposes } from './federation.exposes';
+import { components, exposes } from './federation.exposes';
 import { parseChangelog } from './src/components/Changelog/parseChangelog';
 
 /**
@@ -90,9 +90,13 @@ export default defineConfig(({ mode, command }) => {
       build: {
         outDir: 'dist-lib',
         lib: {
-          entry: resolve(__dirname, 'src/index.ts'),
+          // One entry for the whole kit plus one per component, so `import { Button } from 'xtremisx-ui/Button'` pulls in only Button (shared code goes to common chunks).
+          entry: {
+            index: resolve(__dirname, 'src/index.ts'),
+            ...Object.fromEntries(components.map((name) => [`components/${name}`, resolve(__dirname, `src/components/${name}/index.ts`)])),
+          },
           name: 'XtremisxUI',
-          fileName: (format) => `xtremisx-ui.${format === 'es' ? 'js' : 'cjs'}`,
+          fileName: (format, entryName) => `${entryName === 'index' ? 'xtremisx-ui' : entryName}.${format === 'es' ? 'js' : 'cjs'}`,
           formats: ['es', 'cjs'] as ('es' | 'cjs')[],
           cssFileName: 'xtremisx-ui',
         },

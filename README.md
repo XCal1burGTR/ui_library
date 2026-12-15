@@ -141,6 +141,13 @@ import { ThemeProvider, Button } from 'xtremisx-ui';
 ```
 `react` and `react-dom` are peer dependencies (18+).
 
+**Import one component at a time.** Every component also has its own entry, so a bundler only pulls in what you use:
+```tsx
+import { Button } from 'xtremisx-ui/Button';
+import { Spinner } from 'xtremisx-ui/Spinner';   // ESM and CJS, with types
+```
+The root import (`from 'xtremisx-ui'`) still works and is tree-shakeable too.
+
 ---
 
 ## 4. Export the components as a ZIP (use them locally, offline)
@@ -157,7 +164,15 @@ Open the catalogue (`npm run dev`, or the deployed site) and click the **package
 | `package.json`, `vite.config.ts`, `src/main.tsx`, … | A runnable starter: `npm install && npm run dev` |
 
 The zip is built in the browser from the project's source at click time, so it always matches the version you are viewing.
+The export is **passcode-protected**: the button asks for a 6-digit code first. Only its SHA-256 hash is configured, as
+`VITE_EXPORT_PASSCODE_HASH` in `.env` (see `.env.example` for how to make one). On GitHub Pages, set it as the repository
+secret `EXPORT_PASSCODE_HASH`; the deploy workflow passes it to the build. With no hash the export stays locked. This is a
+client-side deterrent, not real access control, because the hash ships inside the page.
+
 The code lives in `demo/ExportButton.tsx` and `demo/export/`.
+
+**Catalogue labs.** Each section of the catalogue starts with a **lab**: pick the component or style first, then only the props
+that apply to it, and see the live preview and the JSX that produces it (`demo/Lab.tsx`, `demo/labs.tsx`).
 
 ---
 
@@ -186,6 +201,19 @@ The code lives in `demo/ExportButton.tsx` and `demo/export/`.
 ```
 They follow `accent`, `mode`, `glass`, `size`, `danger`, `loading` and `disabled`; `variant` is ignored when a shape is set. Animation stops under
 `prefers-reduced-motion`. Details: [docs/USAGE.md](docs/USAGE.md#button-shapes); a live gallery is in the catalogue under **Buttons**.
+
+Pick the loading animation with `loadingVariant` (`bars`, `comet`, `pulse`, `dots`, `orbit`, `ring`), on any button:
+```tsx
+<Button shape="cyber" loading loadingVariant="comet">Save</Button>
+```
+Try every button and spinner together in the catalogue's **Button lab** (top of **Buttons**). Details: [docs/USAGE.md](docs/USAGE.md#button-loading-spinners).
+
+### Scrollbars
+`ScrollArea` has three native-scroll scrollbar styles, for vertical or `horizontal` content: `thin` (default), `rail` (wide, always visible) and `overlay` (shows on hover, focus or scroll).
+```tsx
+<ScrollArea aria-label="Release notes" maxHeight="12rem" scrollbar="rail">…</ScrollArea>
+```
+Details: [docs/USAGE.md](docs/USAGE.md#scrollbars-scrollarea).
 
 ### Date and time rules
 Every date and time component takes the same rule props, so one set of business rules works everywhere:

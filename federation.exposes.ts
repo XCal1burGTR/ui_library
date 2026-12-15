@@ -6,7 +6,7 @@
  * Each component is exposed individually so hosts only download what they use,
  * plus './all' for the whole kit and './styles' for the compiled CSS.
  */
-const components = [
+export const components = [
   'ThemeProvider',
   // core
   'Button', 'Input', 'Select', 'Checkbox', 'Radio', 'Switch', 'Card', 'Badge',

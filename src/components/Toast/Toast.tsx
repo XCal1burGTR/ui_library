@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type Context, type ReactNode } from 'react';
 import { Portal } from '../ThemeProvider/ThemeProvider';
 import { cx } from '../../utils/scope';
 
@@ -26,7 +26,12 @@ interface ToastApi {
   toast: (o: ToastOptions) => number;
   dismiss: (id: number) => void;
 }
-const Ctx = createContext<ToastApi | null>(null);
+// The context is parked on globalThis under a registered symbol so that two copies of this module (Vite hot reload re-imports the file under a
+// `?t=` URL; a host and a remote can each bundle one) still share ONE context. Otherwise a provider from one copy is invisible to `useToast`
+// from the other and it throws "useToast must be used inside <ToastProvider>".
+const CTX_KEY = Symbol.for('xtremisx-ui.toast-context');
+const registry = globalThis as unknown as Record<symbol, Context<ToastApi | null> | undefined>;
+const Ctx: Context<ToastApi | null> = (registry[CTX_KEY] ??= createContext<ToastApi | null>(null));
 
 export function useToast(): ToastApi {
   const ctx = useContext(Ctx);
