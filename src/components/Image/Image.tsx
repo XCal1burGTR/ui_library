@@ -65,11 +65,14 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(pro
         />
       )}
       {state === 'error' && (
-        <div role="img" aria-label={alt ? `${alt} (could not load)` : 'Image could not load'} className="xu-enter xu:absolute xu:inset-0 xu:flex xu:flex-col xu:items-center xu:justify-center xu:gap-2 xu:p-3 xu:text-center xu:text-sm xu:text-muted">
-          <svg className="xu:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" />
-          </svg>
-          <span>Couldn’t load this image</span>
+        <div className="xu-enter xu:absolute xu:inset-0 xu:flex xu:flex-col xu:items-center xu:justify-center xu:gap-2 xu:p-3 xu:text-center xu:text-sm xu:text-muted">
+          {/* The picture's stand-in is the role="img"; the retry button sits beside it so screen readers can reach it. */}
+          <div role="img" aria-label={alt ? `${alt} (could not load)` : 'Image could not load'} className="xu:flex xu:flex-col xu:items-center xu:gap-2">
+            <svg className="xu:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" />
+            </svg>
+            <span>Couldn’t load this image</span>
+          </div>
           <button type="button" onClick={() => { setCurrent(src); setState('loading'); setAttempt((a) => a + 1); }} className="xu-focus xu:min-h-9 xu:rounded-md xu:px-3 xu:font-medium xu:text-accent xu:hover:bg-accent-soft xu:pointer-coarse:min-h-11">
             Try again
           </button>

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { forwardRef, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useControllableState } from '../../hooks';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 import { useFieldProps } from '../FormField/FormField';
@@ -45,12 +45,37 @@ export interface SearchInputProps extends Omit<InputProps, 'type' | 'trailing' |
   /** Show a spinner while results load. */
   loading?: boolean;
   clearLabel?: string;
+  /**
+   * Search expand: start as a search icon button that widens into the field when pressed. The field opens over the
+   * content on its inline-start side, so nothing around it moves. It folds back when it loses focus while empty, or on
+   * Escape while empty.
+   */
+  expandable?: boolean;
+  /** Width of the opened field when `expandable`. Default "16rem". */
+  expandedWidth?: string;
+  /** Name of the icon button when `expandable` and closed. Default "Search". */
+  expandLabel?: string;
 }
+
+const searchIcon = <svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg>;
 
 /** Search field: magnifier, clear button, Esc to clear, Enter or debounced `onSearch`. */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(props, ref) {
-  const { value, defaultValue = '', onValueChange, onSearch, debounceMs, loading, clearLabel = 'Clear search', placeholder = 'Search…', onKeyDown, ...rest } = props;
+  const {
+    value, defaultValue = '', onValueChange, onSearch, debounceMs, loading, clearLabel = 'Clear search', placeholder = 'Search…', onKeyDown,
+    expandable, expandedWidth = '16rem', expandLabel = 'Search', ...rest
+  } = props;
   const [text, setText] = useControllableState<string>(value, defaultValue, onValueChange);
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const setInputRef = (el: HTMLInputElement | null) => {
+    inputRef.current = el;
+    if (typeof ref === 'function') ref(el);
+    else if (ref) ref.current = el;
+  };
+  const expanded = !expandable || open || text !== '';
+  useEffect(() => { if (expandable && open) inputRef.current?.focus(); }, [expandable, open]);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const searchRef = useRef(onSearch);
   searchRef.current = onSearch;
@@ -66,12 +91,25 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
     onKeyDown?.(e);
     if (e.key === 'Enter') onSearch?.(text);
     if (e.key === 'Escape' && text) { e.preventDefault(); clear(); }
+    else if (e.key === 'Escape' && expandable) { e.preventDefault(); setOpen(false); toggleRef.current?.focus(); }
   };
 
-  return (
+  const sizeClass = rest.size === 'sm' ? 'xu-search-x-sm' : rest.size === 'lg' ? 'xu-search-x-lg' : undefined;
+  if (expandable && !expanded) {
+    return (
+      <span className={cx('xu-search-x', sizeClass)}>
+        <button ref={toggleRef} type="button" aria-label={expandLabel} aria-expanded={false} onClick={() => setOpen(true)} className="xu-search-x-btn xu-focus">
+          {searchIcon}
+        </button>
+      </span>
+    );
+  }
+
+  const field = (
     <Input
-      ref={ref}
+      ref={setInputRef}
       {...rest}
+      onBlur={(e) => { rest.onBlur?.(e); if (expandable && !e.currentTarget.value) setOpen(false); }}
       type="search"
       role="searchbox"
       enterKeyHint="search"
@@ -81,7 +119,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       onKeyDown={key}
       aria-busy={loading || undefined}
       className={cx('xu:[&::-webkit-search-cancel-button]:hidden', rest.className)}
-      leading={<svg className="xu:size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg>}
+      leading={searchIcon}
       trailing={
         loading ? (
           <svg className="xu:size-4 xu:motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -96,6 +134,11 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       }
     />
   );
+  return expandable ? (
+    <span className={cx('xu-search-x', sizeClass)} style={{ '--xu-search-w': expandedWidth } as CSSProperties}>
+      <span className="xu-search-x-field">{field}</span>
+    </span>
+  ) : field;
 });
 
 /* ---------------- NumberInput ---------------- */
@@ -166,6 +209,7 @@ export function NumberInput(props: NumberInputProps) {
         </button>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="text"
           inputMode={places > 0 ? 'decimal' : 'numeric'}
           role="spinbutton"
@@ -358,6 +402,7 @@ export function PhoneInput(props: PhoneInputProps) {
         </select>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
@@ -445,6 +490,7 @@ export function CurrencyInput(props: CurrencyInputProps) {
         </span>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="text"
           inputMode="decimal"
           placeholder={placeholder}

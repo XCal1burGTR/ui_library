@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
 export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ScopeProps {
@@ -18,14 +18,16 @@ export function Progress(props: ProgressProps) {
   const [scope, rest] = splitScope(props);
   const { value, max = 100, label, showValue, status = 'accent', size = 'md', className, ...native } = rest;
   const pct = value === undefined ? undefined : Math.min(100, Math.max(0, (value / max) * 100));
+  const labelId = useId();
   return (
     <div {...native} {...scopeAttrs(scope)} className={cx('xu:flex xu:flex-col xu:gap-1.5', className)}>
       <div className="xu:flex xu:items-baseline xu:justify-between xu:gap-3 xu:text-sm">
-        <span className="xu:font-medium xu:text-fg">{label}</span>
+        <span id={labelId} className="xu:font-medium xu:text-fg">{label}</span>
         {showValue && pct !== undefined && <span className="xu:tabular-nums xu:text-muted">{Math.round(pct)}%</span>}
       </div>
       <div
         role="progressbar"
+        aria-labelledby={labelId}
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}

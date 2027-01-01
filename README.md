@@ -30,7 +30,7 @@ Every component accepts the same three optional props. Omit them and it inherits
 |---|---|---|
 | `mode` | `'light' \| 'dark' \| 'system'` | Colour mode. `system` follows the OS with no JavaScript. |
 | `accent` | `'purple' \| 'blue' \| 'teal' \| 'green' \| 'orange' \| 'red' \| 'pink' \| 'black'` | Brand colour. |
-| `glass` | `boolean` | Frosted-glass surfaces, in light and dark. |
+| `glass` | `boolean \| 'liquid'` | Frosted-glass surfaces, in light and dark. `'liquid'` is Liquid Glass: clearer, with a brighter rim and deeper blur. |
 
 ```tsx
 <ThemeProvider defaultMode="system" defaultAccent="purple" defaultGlass storageKey="my-app-theme" page>
@@ -40,12 +40,19 @@ Every component accepts the same three optional props. Omit them and it inherits
 <Button accent="orange" mode="dark" glass>Only this button</Button>
 
 const { mode, setMode, accent, setAccent, glass, setGlass } = useTheme();
+
+<ThemeProvider defaultGlass="liquid">…</ThemeProvider>   // Liquid Glass everywhere
+<Card glass="liquid">…</Card>                           // or on one component
 ```
 
 `ThemeProvider` props: `defaultMode`, `defaultAccent`, `defaultGlass`, `page` (paints the themed page
 background), `storageKey` (remembers the visitor's choice in localStorage).
 
 Glass needs something colourful behind it to blur. See `demo/demo.css` (`.demo-backdrop`).
+
+`glass="liquid"` sets `data-xu-glass="true"` plus `data-xu-liquid="true"`, so it is regular glass with extra polish and plain `glass`
+renders exactly as before. `useTheme()` keeps `glass` a boolean (true for liquid too) and adds `liquid`; `setGlass('liquid')` turns it on.
+Where `backdrop-filter` is unsupported, or the user asks for reduced transparency, liquid surfaces turn solid.
 
 ### How it works (so you can extend it)
 All colours are CSS variables in `src/styles/tokens.css`, set by `data-xu-theme`, `data-xu-accent` and
@@ -180,13 +187,13 @@ that apply to it, and see the live preview and the JSX that produces it (`demo/L
 
 **Theme:** `ThemeProvider`, `useTheme`
 **Core:** `Button`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`/`RadioGroup`, `Switch`, `Card`, `Badge`,
-`Avatar`, `AvatarGroup`, `Alert`, `Banner`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`
-**Data and layout:** `Table`, `Pagination`, `Skeleton`, `EmptyState`, `DescriptionList`, `Container`, `Stack`, `Grid`, `Drawer`
-**Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `Breadcrumb`, `Sidebar`, `Wizard`
+`Avatar`, `AvatarGroup`, `Alert`, `Banner`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`, `LikeButton`
+**Data and layout:** `Table`, `Pagination`, `Skeleton`/`SkeletonText`/`SkeletonHandoff`, `EmptyState`, `DescriptionList`, `Container`, `Stack`, `Grid`, `Drawer`
+**Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `BottomNav`, `Breadcrumb`, `Sidebar`, `Wizard`
 **Date and time:** `DatePicker`, `TimePicker`, `TimeRangePicker`, `DateTimePicker`, `DateRangePicker`, `DateTimeRangePicker`, `Calendar`, `TimeClock`, `TimeColumns`
 **Inputs:** `PasswordInput`, `SearchInput`, `NumberInput`, `PhoneInput`, `CurrencyInput`, `TagsInput`, `MultiSelect`, `CheckboxGroup` (multi-check, select all, max), `OtpInput`, `Slider`, `FileUpload`
 **Controls:** `Toggle`, `ToggleGroup`, `SegmentedControl`, `Switch` (ON/OFF), `Rating`, `Stepper`, `Chip`
-**Display and feedback:** `Heading`, `Text`, `Link`, `Kbd`, `Code`, `StatCard`, `Timeline`, `Image`, `Spinner`, `Progress`, `CircularProgress`,
+**Display and feedback:** `Heading`, `Text`, `Link`, `Kbd`, `Code`, `StatCard`, `Timeline`, `Image`, `Spinner`, `Loader`, `Progress`, `CircularProgress`,
 `Accordion`, `Collapsible`, `Popover`, `DropdownMenu`, `Divider`
 **Utilities:** `Action`/`RowActions`, `Changelog`/`useVersionCheck`, `CopyButton`, `ConfirmDialog`, `ScrollArea`
 **Page and form blocks:** `ListPage`, `ListFooter`, `PageHeader`, `FormGrid`/`FormGridItem`/`FormSection`, `SectionCard`, `FormDrawer`, `ChoiceCards`,
@@ -207,6 +214,31 @@ Pick the loading animation with `loadingVariant` (`bars`, `comet`, `pulse`, `dot
 <Button shape="cyber" loading loadingVariant="comet">Save</Button>
 ```
 Try every button and spinner together in the catalogue's **Button lab** (top of **Buttons**). Details: [docs/USAGE.md](docs/USAGE.md#button-loading-spinners).
+
+### Loading loops
+`Loader` has 16 decorative loading loops: `comet`, `bounce`, `count`, `spin`, `wave`, `tide`, `matrix`, `infinity`, `echo`, `rings`, `glide`,
+`sand`, `atom`, `shift`, `bloom`, `tiles`.
+```tsx
+<Loader variant="atom" size="lg" label="Loading your dashboard" />
+<Loader variant="count" value={86} label="Upload progress" />   // count shows real progress
+```
+Details: [docs/USAGE.md](docs/USAGE.md#loading-loops-loader); every loop is in the catalogue under **Feedback**.
+
+### Liquid glass bottom navigation
+`BottomNav` is a bottom navigation bar whose active indicator moves with one of six `transition`s: `glide`, `stretch`, `merge`, `lift`, `orbit`, `ripple`.
+```tsx
+<BottomNav glass="liquid" transition="lift" items={items} value={tab} onValueChange={setTab} />
+```
+Details: [docs/USAGE.md](docs/USAGE.md#bottomnav-and-liquid-glass); live bars are in the catalogue under **Navigation**.
+
+### Craft transitions
+Ten opt-in transitions: `Switch squash`, `Button holdToConfirm`, `Button magnetic`, the pill glide already in `Tabs`,
+`SegmentedControl` and `BottomNav`, `SkeletonHandoff`, `Button loadingProgress` + `success`, origin-aware `DropdownMenu` and
+`Popover`, `SearchInput expandable`, `Card tilt` and `LikeButton` (liquid heart).
+```tsx
+<Button danger holdToConfirm onClick={remove}>Hold to delete</Button>
+```
+Details: [docs/USAGE.md](docs/USAGE.md#craft-transitions); every one is live in the catalogue under **Buttons**.
 
 ### Scrollbars
 `ScrollArea` has three native-scroll scrollbar styles, for vertical or `horizontal` content: `thin` (default), `rail` (wide, always visible) and `overlay` (shows on hover, focus or scroll).
@@ -250,7 +282,22 @@ Blocked days and times are shown struck through and can't be picked. The standal
 (keeps its width, sets `aria-busy`). `Skeleton` waits 300 ms and is still under reduced motion.
 `EmptyState` covers `empty`, `no-results`, `error`, `offline`, `denied`, and `session-expired`. `Toast` uses one polite live region
 (errors use `role="alert"`). `Dialog` and `Drawer` use native `<dialog>` for focus trap, Escape and focus
-return. `DropdownMenu` and `Popover` portal out of scrolling/overflowing containers (`closest('dialog') ?? document.body`). `Combobox` follows the ARIA 1.2 pattern. Date and time pickers default to a 24-hour clock (`hour12` opt-in). All animation respects `prefers-reduced-motion`.
+return. Escape closes only the top layer: a popup inside a `Dialog` or `Drawer` closes first, without closing the dialog.
+`DropdownMenu` and `Popover` portal out of scrolling/overflowing containers (`closest('dialog') ?? document.body`); focus moves into
+`Popover` and picker panels when they open, Tab leaves them next to their trigger, and focus returns to the field after a date pick.
+Windows high contrast (`forced-colors`) shows checked radios and checkboxes, the selected tab, the active option, pressed toggles and field focus in system colours. `Combobox` follows the ARIA 1.2 pattern. Date and time pickers default to a 24-hour clock (`hour12` opt-in). All animation respects `prefers-reduced-motion`.
+
+---
+
+## Claude skill
+`skills/xtremisx-ui/SKILL.md` teaches an AI assistant (Claude Code, Claude apps) to design with the library (which block for
+which screen, layout and spacing, theming, motion, the 10 UI states, accessibility) and to use it correctly: install and
+import, theming, the `xu:` rule, every component with its key props, recipes and pitfalls. `skills/xtremisx-ui/reference/api.md`
+is the full API, generated from the source. Copy the folder into `.claude/skills/` in a project to use it in Claude Code. The
+export ZIP includes it.
+
+## Licence
+Xtremisx UI is commercial software, licensed per developer seat. See [LICENSE](LICENSE).
 
 ---
 
@@ -261,6 +308,7 @@ src/styles/              tokens.css (themes), components.css, index.css (Tailwin
 src/hooks/               useControllableState, useMediaQuery, useDelayedFlag, …
 src/utils/scope.ts       theme props, cx(), responsive helpers
 federation.exposes.ts    what hosts can import
+skills/xtremisx-ui/      Claude skill for using the library
 demo/                    the catalogue site (demo/export/ builds the downloadable component ZIP)
 host-example/            a separate app consuming the remote
 ```

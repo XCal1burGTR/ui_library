@@ -1,4 +1,5 @@
 import { cloneElement, useEffect, useId, useState, type ReactElement, type ReactNode } from 'react';
+import { useEscapeKey } from '../../hooks';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
 export interface TooltipProps extends ScopeProps {
@@ -26,12 +27,7 @@ export function Tooltip(props: TooltipProps) {
   const [timer, setTimer] = useState<ReturnType<typeof setTimeout>>();
 
   useEffect(() => () => clearTimeout(timer), [timer]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false); // WCAG 1.4.13: dismissable
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  useEscapeKey(() => setOpen(false), open); // WCAG 1.4.13: dismissable, without also closing a surrounding dialog
 
   const show = (wait: number) => {
     clearTimeout(timer);

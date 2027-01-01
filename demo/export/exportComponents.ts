@@ -12,6 +12,7 @@ import { extractDeclarations, extractExports, findJsxExamples } from './jsx';
  *     docs/USAGE.md             long-form guide for the page / form blocks
  *     docs/CHANGELOG.md
  *     docs/components/*.md      one how-to page per component (import, props, real examples)
+ *     skills/xtremisx-ui/       Claude skill for using the library (SKILL.md + generated API reference)
  *
  * Everything is read from the project's own source at export time (Vite `?raw` imports),
  * so the zip is always in sync with the code that is running.
@@ -234,6 +235,7 @@ ${theming}
 - \`docs/components/<Name>.md\`: import line, working examples and the props for each component (index below).
 - \`docs/USAGE.md\`: long guide for the page and form blocks (ListPage, FormDrawer, Wizard, date pickers, …).
 - \`docs/CHANGELOG.md\`: what changed in each version.
+- \`skills/xtremisx-ui/\`: a Claude skill that teaches an AI assistant to use the library. Copy the folder into your skills directory (for Claude Code: \`.claude/skills/\`).
 
 ## 4. Components
 
@@ -251,13 +253,15 @@ export async function exportComponents(): Promise<ExportResult> {
   const files: Record<string, string> = Object.fromEntries(entries);
 
   // 2. Repo docs and the catalogue source used for real examples.
-  const [pkgRaw, usageMd, changelogMd, readmeMd, appSrc, blocksSrc] = await Promise.all([
+  const [pkgRaw, usageMd, changelogMd, readmeMd, appSrc, blocksSrc, skillMd, skillApiMd] = await Promise.all([
     import('../../package.json?raw').then((m) => m.default),
     import('../../docs/USAGE.md?raw').then((m) => m.default),
     import('../../CHANGELOG.md?raw').then((m) => m.default),
     import('../../README.md?raw').then((m) => m.default),
     import('../App.tsx?raw').then((m) => m.default),
     import('../Blocks.tsx?raw').then((m) => m.default),
+    import('../../skills/xtremisx-ui/SKILL.md?raw').then((m) => m.default),
+    import('../../skills/xtremisx-ui/reference/api.md?raw').then((m) => m.default),
   ]);
   const pkg = JSON.parse(pkgRaw) as { version: string; devDependencies: Record<string, string> };
   const dev = pkg.devDependencies;
@@ -281,6 +285,9 @@ export async function exportComponents(): Promise<ExportResult> {
     `# Components\n\n${docs.map((d) => `- [${d.name}](${d.name}.md): ${d.values.slice(0, 6).map((v) => `\`${v}\``).join(', ')}`).join('\n')}\n`,
   );
   for (const d of docs) add(`docs/components/${d.name}.md`, d.markdown);
+  // The Claude skill that teaches an AI assistant to use the library (copy the folder into a skills directory).
+  add('skills/xtremisx-ui/SKILL.md', skillMd);
+  add('skills/xtremisx-ui/reference/api.md', skillApiMd);
 
   // The library itself. load.ts is simplified: the federation CSS injection only matters for the hosted remote.
   for (const [path, src] of Object.entries(files)) {

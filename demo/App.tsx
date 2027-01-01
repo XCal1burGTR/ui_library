@@ -6,6 +6,8 @@ import {
   Accordion, Chip, Divider, DropdownMenu, FileUpload, OtpInput, Popover, Progress, Rating, SegmentedControl, Slider, Spinner, Stepper,
   PasswordInput, SearchInput, NumberInput, TagsInput, PhoneInput, CurrencyInput, MultiSelect, Heading, Text, Link, Kbd, Code,
   StatCard, Timeline, Image, CircularProgress, CopyButton, ConfirmDialog, Collapsible, ScrollArea,
+  Loader, LOADER_VARIANTS, BottomNav, BOTTOM_NAV_TRANSITIONS, type LoaderVariant, type BottomNavTransition,
+  LikeButton, SkeletonHandoff,
   Toggle, ToggleGroup, ToggleGroupItem, Tooltip, useTheme, useToast, useVersionCheck, type Accent, type Mode, type SortState, type VersionManifest,
 } from '../src';
 import changelogMd from '../CHANGELOG.md?raw';
@@ -70,6 +72,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
       { id: 'buttons', sectionId: 'buttons', label: 'Buttons' },
       { id: 'button-lab', sectionId: 'buttons', label: 'Button lab & spinners', badge: 'new', sub: true },
       { id: 'futuristic-buttons', sectionId: 'buttons', label: 'Futuristic CTA Buttons', badge: '5 new', sub: true },
+      { id: 'craft-transitions', sectionId: 'buttons', label: 'Craft transitions', badge: '10', sub: true },
     ],
   },
   {
@@ -105,6 +108,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
       { id: 'feedback', sectionId: 'feedback', label: 'Feedback & Overlays' },
       { id: 'feedback-lab', sectionId: 'feedback', label: 'Feedback lab', badge: 'new', sub: true },
       { id: 'menus-progress-card', sectionId: 'feedback', label: 'Menus, Spinner & Stepper', sub: true },
+      { id: 'loading-loops', sectionId: 'feedback', label: 'Loading loops', badge: '16 new', sub: true },
       { id: 'display', sectionId: 'display', label: 'Display & Utilities' },
       { id: 'display-lab', sectionId: 'display', label: 'Display lab', badge: 'new', sub: true },
       { id: 'scrollbars', sectionId: 'display', label: 'Scrollbars', badge: '3 new', sub: true },
@@ -118,6 +122,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
     items: [
       { id: 'navigation', sectionId: 'navigation', label: 'Breadcrumb & Sidebar' },
       { id: 'navigation-lab', sectionId: 'navigation', label: 'Navigation lab', badge: 'new', sub: true },
+      { id: 'liquid-glass-nav', sectionId: 'navigation', label: 'Liquid glass nav', badge: '6 new', sub: true },
       { id: 'blocks', sectionId: 'blocks', label: 'Page & Form Blocks' },
       { id: 'blocks-lab', sectionId: 'blocks', label: 'Blocks lab', badge: 'new', sub: true },
     ],
@@ -128,6 +133,30 @@ const ANCHOR_TO_SECTION: Record<string, string> = Object.fromEntries(
   SIDEBAR_GROUPS.flatMap((g) => g.items.map((it) => [it.id, it.sectionId])),
 );
 
+const LOOP_NAMES: Record<LoaderVariant, string> = {
+  comet: 'Comet', bounce: 'Bounce', count: 'Count', spin: 'Spin', wave: 'Wave', tide: 'Tide', matrix: 'Matrix', infinity: 'Infinity',
+  echo: 'Echo', rings: 'Rings', glide: 'Glide', sand: 'Sand', atom: 'Atom', shift: 'Shift', bloom: 'Bloom', tiles: 'Tiles',
+};
+
+const navIcon = (paths: ReactNode) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{paths}</svg>
+);
+const NAV_ITEMS = [
+  { value: 'home', label: 'Home', icon: navIcon(<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />) },
+  { value: 'search', label: 'Search', icon: navIcon(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>) },
+  { value: 'apps', label: 'Apps', icon: navIcon(<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>) },
+  { value: 'saved', label: 'Saved', icon: navIcon(<path d="M12 20.5s-8-4.6-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.1c0 5.8-8 10.4-8 10.4z" />) },
+  { value: 'profile', label: 'Profile', icon: navIcon(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>) },
+];
+const NAV_TRANSITIONS: Record<BottomNavTransition, { name: string; note: string }> = {
+  glide: { name: 'Glide', note: 'A glossy pill slides across' },
+  stretch: { name: 'Stretch', note: 'Stretches toward the target, then snaps' },
+  merge: { name: 'Merge', note: 'Two glass blobs fuse' },
+  lift: { name: 'Lift', note: 'The icon rises in a bubble' },
+  orbit: { name: 'Orbit', note: 'Dots circle the glass tile' },
+  ripple: { name: 'Ripple', note: 'An orb with a ripple ring' },
+};
+
 const FUTURISTIC_TOGGLES = [
   { shape: 'cyber' as const, name: 'Cyber Rail', tag: 'Chamfered · Plasma Beam', defaultChecked: true },
   { shape: 'quantum' as const, name: 'Quantum Orbit', tag: 'Conic Halo · Shockwave', defaultChecked: true },
@@ -135,6 +164,87 @@ const FUTURISTIC_TOGGLES = [
   { shape: 'hologram' as const, name: 'Holo Prism', tag: 'Iridescent Glass · Scanline', defaultChecked: true },
   { shape: 'kinetic' as const, name: 'Kinetic Reactor', tag: 'Armored Ribs · Conduit Rail', defaultChecked: false },
 ];
+
+/** One tile of the craft transitions gallery: number, name, what it does, and the live example. */
+function CraftTile({ n, name, note, children }: { n: number; name: string; note: ReactNode; children: ReactNode }) {
+  return (
+    <div className="demo-loop-tile demo-craft-tile">
+      <span className="demo-loop-num">{String(n).padStart(2, '0')}</span>
+      <div className="demo-craft-stage">{children}</div>
+      <span className="demo-spinner-name">{name}</span>
+      <span className="demo-spinner-note">{note}</span>
+    </div>
+  );
+}
+
+/** The 10 high-craft transitions, each live, with the prop or component that turns it on. */
+function CraftTransitions() {
+  const toast = useToast();
+  const [likes, setLikes] = useState(41);
+  const [handoff, setHandoff] = useState(false);
+  const [upload, setUpload] = useState<{ pct?: number; done?: boolean }>({});
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => { timers.current.push(setTimeout(fn, ms)); };
+  const reload = () => { setHandoff(true); later(1400, () => setHandoff(false)); };
+  // Catalogue only: a simulated upload so the button can be watched going to progress and then to done.
+  const send = () => {
+    setUpload({ pct: 0 });
+    [20, 45, 70, 100].forEach((p, i) => later(350 * (i + 1), () => setUpload({ pct: p })));
+    later(1700, () => setUpload({ done: true }));
+    later(3200, () => setUpload({}));
+  };
+  return (
+    <Card id="craft-transitions" data-demo-anchor tabIndex={-1}>
+      <CardHeader>
+        <Stack direction="row" gap={2} align="center"><CardTitle>10 craft transitions</CardTitle><Badge variant="solid">New</Badge></Stack>
+        <CardDescription>
+          Opt-in props on the components you already use, plus <code className="demo-chip">SkeletonHandoff</code> and <code className="demo-chip">LikeButton</code>.
+          Each one has a reduced-motion and a high-contrast fallback, and works from the keyboard.
+        </CardDescription>
+      </CardHeader>
+      <CardBody>
+        <div className="demo-loop-grid demo-craft-grid">
+          <CraftTile n={1} name="Toggle squash" note={<code className="demo-chip">Switch squash</code>}>
+            <Switch squash defaultChecked label="Wi-Fi" />
+          </CraftTile>
+          <CraftTile n={2} name="Hold to confirm" note={<code className="demo-chip">Button holdToConfirm</code>}>
+            <Button danger holdToConfirm onClick={() => toast.toast({ title: 'Deleted (demo)', status: 'info' })}>Hold to delete</Button>
+          </CraftTile>
+          <CraftTile n={3} name="Magnetic button" note={<code className="demo-chip">Button magnetic</code>}>
+            <Button magnetic variant="soft">Come closer</Button>
+          </CraftTile>
+          <CraftTile n={4} name="Tap pill glide" note="Tabs, SegmentedControl, BottomNav">
+            <SegmentedControl aria-label="Range" size="sm" defaultValue="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+          </CraftTile>
+          <CraftTile n={5} name="Skeleton handoff" note={<code className="demo-chip">SkeletonHandoff</code>}>
+            <Stack gap={2} className="demo-craft-wide">
+              <SkeletonHandoff loading={handoff} skeleton={<SkeletonText lines={2} delay={0} />}>
+                <Text size="sm">Ward 4 · 12 beds free · updated just now.</Text>
+              </SkeletonHandoff>
+              <Button size="sm" variant="ghost" onClick={reload} disabled={handoff}>Reload</Button>
+            </Stack>
+          </CraftTile>
+          <CraftTile n={6} name="Button to progress" note={<code className="demo-chip">loadingProgress · success</code>}>
+            <Button loading={upload.pct !== undefined} loadingProgress={upload.pct} loadingLabel="Uploading" success={upload.done} successLabel="Uploaded" onClick={send}>Upload</Button>
+          </CraftTile>
+          <CraftTile n={7} name="Origin-aware menu" note="DropdownMenu, Popover">
+            <DropdownMenu label="Sort by" trigger={<Button variant="outline" size="sm">Sort ▾</Button>} items={[{ label: 'Newest', onSelect: () => undefined }, { label: 'Oldest', onSelect: () => undefined }, { label: 'Name', onSelect: () => undefined }]} />
+          </CraftTile>
+          <CraftTile n={8} name="Search expand" note={<code className="demo-chip">SearchInput expandable</code>}>
+            <SearchInput expandable expandedWidth="12rem" aria-label="Search orders" placeholder="Search orders" />
+          </CraftTile>
+          <CraftTile n={9} name="Velocity tilt" note={<code className="demo-chip">Card tilt</code>}>
+            <Card tilt padding="sm" variant="outlined"><Text size="sm" weight="semibold">Flick across me</Text></Card>
+          </CraftTile>
+          <CraftTile n={10} name="Liquid heart" note={<code className="demo-chip">LikeButton</code>}>
+            <LikeButton count={likes} onPressedChange={(on) => setLikes((n) => n + (on ? 1 : -1))} label="Like this post" />
+          </CraftTile>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
 
 /** One tile of the futuristic CTA gallery: name, tag, the live button on a backdrop, and the prop to copy. */
 function CtaTile({ name, tag, shape, children }: { name: string; tag: string; shape: string; children: ReactNode }) {
@@ -608,6 +718,8 @@ export function App() {
                       </Stack>
                     </CardBody>
                   </Card>
+
+                  <CraftTransitions />
                 </Stack>
               </Section>
 
@@ -971,6 +1083,41 @@ export function App() {
                       </CardBody>
                     </Card>
                   </Grid>
+
+                  <Card id="loading-loops" data-demo-anchor tabIndex={-1}>
+                    <CardHeader>
+                      <Stack direction="row" gap={2} align="center"><CardTitle>16 loading loops</CardTitle><Badge variant="solid">New</Badge></Stack>
+                      <CardDescription>
+                        One <code className="demo-chip">Loader</code> with a <code className="demo-chip">variant</code> prop. They paint in the accent, follow light, dark and glass,
+                        and hold a still frame under reduced motion. <code className="demo-chip">count</code> shows real progress from <code className="demo-chip">value</code>.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardBody>
+                      <Stack gap={5}>
+                        <div className="demo-loop-grid">
+                          {LOADER_VARIANTS.map((v, i) => (
+                            <div key={v} className="demo-loop-tile">
+                              <span className="demo-loop-num">{String(i + 1).padStart(2, '0')}</span>
+                              <div className="demo-loop-stage">
+                                {v === 'count' ? <Loader variant="count" value={86} label="Upload progress" /> : <Loader variant={v} label={`${LOOP_NAMES[v]} loader`} />}
+                              </div>
+                              <span className="demo-spinner-name">{LOOP_NAMES[v]}</span>
+                              <code className="demo-chip">{v}</code>
+                            </div>
+                          ))}
+                        </div>
+                        <Divider>sizes and theme props</Divider>
+                        <Stack direction="row" wrap gap={5} align="center">
+                          <Loader variant="rings" size="sm" />
+                          <Loader variant="atom" />
+                          <Loader variant="bloom" size="lg" label="Loading your dashboard" />
+                          <Loader variant="tiles" accent="orange" />
+                          <Loader variant="glide" accent="teal" />
+                          <Loader variant="count" value={42} size="lg" label="Export progress" />
+                        </Stack>
+                      </Stack>
+                    </CardBody>
+                  </Card>
                 </Stack>
                 <Dialog open={dialog} onOpenChange={setDialog} title="Invite a teammate" description="They'll get an email with a link to join." footer={<><Button variant="ghost" onClick={() => setDialog(false)}>Cancel</Button><Button onClick={() => { setDialog(false); toast.toast({ title: 'Invite sent', status: 'success' }); }}>Send invite</Button></>}>
                   <FormField label="Email"><Input type="email" placeholder="teammate@company.com" /></FormField>
@@ -1199,6 +1346,33 @@ export function App() {
                         <p className="demo-lead" style={{ marginTop: 12 }}>Page content. On wide screens the menu sits in the left column.</p>
                       </div>
                     </Stack>
+                  </Card>
+
+                  <Card id="liquid-glass-nav" data-demo-anchor tabIndex={-1}>
+                    <CardHeader>
+                      <Stack direction="row" gap={2} align="center"><CardTitle>Liquid glass · 6 navigation bars</CardTitle><Badge variant="solid">New</Badge></Stack>
+                      <CardDescription>
+                        Opt in with <code className="demo-chip">glass="liquid"</code> on any component or on <code className="demo-chip">ThemeProvider</code>; plain <code className="demo-chip">glass</code> is unchanged.
+                        <code className="demo-chip">BottomNav</code> picks how the active indicator moves with <code className="demo-chip">transition</code>. Tab in, then use the arrow keys.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardBody>
+                      <div className="demo-liquid-stage">
+                        <div className="demo-liquid-grid">
+                          {BOTTOM_NAV_TRANSITIONS.map((t, i) => (
+                            <div key={t} className="demo-liquid-tile">
+                              <span className="demo-liquid-name"><strong>{String(i + 1).padStart(2, '0')} {NAV_TRANSITIONS[t].name}</strong> {NAV_TRANSITIONS[t].note}</span>
+                              <BottomNav glass="liquid" mode="dark" transition={t} items={NAV_ITEMS} defaultValue="home" label={`${NAV_TRANSITIONS[t].name} navigation example`} />
+                            </div>
+                          ))}
+                        </div>
+                        <div className="demo-liquid-grid">
+                          <Card glass mode="dark"><CardHeader><CardTitle>glass</CardTitle><CardDescription>The frosted glass you already have.</CardDescription></CardHeader></Card>
+                          <Card glass="liquid" mode="dark"><CardHeader><CardTitle>glass="liquid"</CardTitle><CardDescription>Clearer, with a brighter rim and deeper blur.</CardDescription></CardHeader></Card>
+                          <BottomNav glass="liquid" mode="light" transition="lift" showLabels items={NAV_ITEMS} defaultValue="apps" label="Navigation with labels example" />
+                        </div>
+                      </div>
+                    </CardBody>
                   </Card>
                 </Stack>
               </Section>
