@@ -164,6 +164,12 @@ ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, ScopeProps
   fullWidth?: boolean
   iconOnly?: boolean
   danger?: boolean
+  loadingProgress?: number
+  success?: boolean
+  successLabel?: string
+  holdToConfirm?: boolean | number
+  holdLabel?: string
+  magnetic?: boolean
 type ButtonShape = 'cyber' | 'quantum' | 'liquid' | 'hologram' | 'kinetic'
 ```
 
@@ -175,6 +181,7 @@ CardProps extends HTMLAttributes<HTMLDivElement>, ScopeProps
   variant?: 'elevated' | 'outlined' | 'accent'
   interactive?: boolean
   padding?: 'none' | 'sm' | 'md' | 'lg'
+  tilt?: boolean
 ```
 
 ## ChangeList
@@ -776,6 +783,20 @@ GridProps extends HTMLAttributes<HTMLDivElement>, ScopeProps
   minChildWidth?: string
 ```
 
+## LikeButton
+Exports: `LikeButton`, `LikeButtonProps`
+
+```ts
+LikeButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'children'>, ScopeProps
+  pressed?: boolean
+  defaultPressed?: boolean
+  onPressedChange?: (pressed: boolean) => void
+  label?: string
+  count?: number
+  size?: 'sm' | 'md' | 'lg'
+  tone?: 'red' | 'accent'
+```
+
 ## ListFooter
 Exports: `ListFooter`, `ListFooterProps`, `ListFooterPagedProps`, `ListFooterCursorProps`
 
@@ -1153,7 +1174,7 @@ SidebarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, ScopeProps
 ```
 
 ## Skeleton
-Exports: `Skeleton`, `SkeletonText`, `SkeletonProps`, `SkeletonTextProps`
+Exports: `Skeleton`, `SkeletonText`, `SkeletonHandoff`, `SkeletonProps`, `SkeletonTextProps`, `SkeletonHandoffProps`
 
 ```ts
 SkeletonProps extends HTMLAttributes<HTMLDivElement>, ScopeProps
@@ -1163,6 +1184,12 @@ SkeletonProps extends HTMLAttributes<HTMLDivElement>, ScopeProps
   delay?: number
 SkeletonTextProps extends HTMLAttributes<HTMLDivElement>, ScopeProps
   lines?: number
+  delay?: number
+SkeletonHandoffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ScopeProps
+  loading: boolean
+  skeleton: ReactNode
+  children: ReactNode
+  label?: string
   delay?: number
 ```
 
@@ -1254,6 +1281,7 @@ SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>
   size?: 'sm' | 'md' | 'lg'
   onLabel?: string
   offLabel?: string
+  squash?: boolean
 type SwitchShape = | 'refined' | 'slant' | 'round' | 'cyber' | 'quantum' | 'liquid' | 'hologram' | 'kinetic'
 ```
 
@@ -1320,6 +1348,9 @@ SearchInputProps extends Omit<InputProps, 'type' | 'trailing' | 'leading' | 'val
   debounceMs?: number
   loading?: boolean
   clearLabel?: string
+  expandable?: boolean
+  expandedWidth?: string
+  expandLabel?: string
 NumberInputProps extends ScopeProps
   value?: number | null
   defaultValue?: number | null

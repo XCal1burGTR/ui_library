@@ -7,6 +7,7 @@ import {
   PasswordInput, SearchInput, NumberInput, TagsInput, PhoneInput, CurrencyInput, MultiSelect, Heading, Text, Link, Kbd, Code,
   StatCard, Timeline, Image, CircularProgress, CopyButton, ConfirmDialog, Collapsible, ScrollArea,
   Loader, LOADER_VARIANTS, BottomNav, BOTTOM_NAV_TRANSITIONS, type LoaderVariant, type BottomNavTransition,
+  LikeButton, SkeletonHandoff,
   Toggle, ToggleGroup, ToggleGroupItem, Tooltip, useTheme, useToast, useVersionCheck, type Accent, type Mode, type SortState, type VersionManifest,
 } from '../src';
 import changelogMd from '../CHANGELOG.md?raw';
@@ -71,6 +72,7 @@ const SIDEBAR_GROUPS: { title: string; items: SidebarEntry[] }[] = [
       { id: 'buttons', sectionId: 'buttons', label: 'Buttons' },
       { id: 'button-lab', sectionId: 'buttons', label: 'Button lab & spinners', badge: 'new', sub: true },
       { id: 'futuristic-buttons', sectionId: 'buttons', label: 'Futuristic CTA Buttons', badge: '5 new', sub: true },
+      { id: 'craft-transitions', sectionId: 'buttons', label: 'Craft transitions', badge: '10', sub: true },
     ],
   },
   {
@@ -162,6 +164,87 @@ const FUTURISTIC_TOGGLES = [
   { shape: 'hologram' as const, name: 'Holo Prism', tag: 'Iridescent Glass · Scanline', defaultChecked: true },
   { shape: 'kinetic' as const, name: 'Kinetic Reactor', tag: 'Armored Ribs · Conduit Rail', defaultChecked: false },
 ];
+
+/** One tile of the craft transitions gallery: number, name, what it does, and the live example. */
+function CraftTile({ n, name, note, children }: { n: number; name: string; note: ReactNode; children: ReactNode }) {
+  return (
+    <div className="demo-loop-tile demo-craft-tile">
+      <span className="demo-loop-num">{String(n).padStart(2, '0')}</span>
+      <div className="demo-craft-stage">{children}</div>
+      <span className="demo-spinner-name">{name}</span>
+      <span className="demo-spinner-note">{note}</span>
+    </div>
+  );
+}
+
+/** The 10 high-craft transitions, each live, with the prop or component that turns it on. */
+function CraftTransitions() {
+  const toast = useToast();
+  const [likes, setLikes] = useState(41);
+  const [handoff, setHandoff] = useState(false);
+  const [upload, setUpload] = useState<{ pct?: number; done?: boolean }>({});
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => { timers.current.push(setTimeout(fn, ms)); };
+  const reload = () => { setHandoff(true); later(1400, () => setHandoff(false)); };
+  // Catalogue only: a simulated upload so the button can be watched going to progress and then to done.
+  const send = () => {
+    setUpload({ pct: 0 });
+    [20, 45, 70, 100].forEach((p, i) => later(350 * (i + 1), () => setUpload({ pct: p })));
+    later(1700, () => setUpload({ done: true }));
+    later(3200, () => setUpload({}));
+  };
+  return (
+    <Card id="craft-transitions" data-demo-anchor tabIndex={-1}>
+      <CardHeader>
+        <Stack direction="row" gap={2} align="center"><CardTitle>10 craft transitions</CardTitle><Badge variant="solid">New</Badge></Stack>
+        <CardDescription>
+          Opt-in props on the components you already use, plus <code className="demo-chip">SkeletonHandoff</code> and <code className="demo-chip">LikeButton</code>.
+          Each one has a reduced-motion and a high-contrast fallback, and works from the keyboard.
+        </CardDescription>
+      </CardHeader>
+      <CardBody>
+        <div className="demo-loop-grid demo-craft-grid">
+          <CraftTile n={1} name="Toggle squash" note={<code className="demo-chip">Switch squash</code>}>
+            <Switch squash defaultChecked label="Wi-Fi" />
+          </CraftTile>
+          <CraftTile n={2} name="Hold to confirm" note={<code className="demo-chip">Button holdToConfirm</code>}>
+            <Button danger holdToConfirm onClick={() => toast.toast({ title: 'Deleted (demo)', status: 'info' })}>Hold to delete</Button>
+          </CraftTile>
+          <CraftTile n={3} name="Magnetic button" note={<code className="demo-chip">Button magnetic</code>}>
+            <Button magnetic variant="soft">Come closer</Button>
+          </CraftTile>
+          <CraftTile n={4} name="Tap pill glide" note="Tabs, SegmentedControl, BottomNav">
+            <SegmentedControl aria-label="Range" size="sm" defaultValue="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
+          </CraftTile>
+          <CraftTile n={5} name="Skeleton handoff" note={<code className="demo-chip">SkeletonHandoff</code>}>
+            <Stack gap={2} className="demo-craft-wide">
+              <SkeletonHandoff loading={handoff} skeleton={<SkeletonText lines={2} delay={0} />}>
+                <Text size="sm">Ward 4 · 12 beds free · updated just now.</Text>
+              </SkeletonHandoff>
+              <Button size="sm" variant="ghost" onClick={reload} disabled={handoff}>Reload</Button>
+            </Stack>
+          </CraftTile>
+          <CraftTile n={6} name="Button to progress" note={<code className="demo-chip">loadingProgress · success</code>}>
+            <Button loading={upload.pct !== undefined} loadingProgress={upload.pct} loadingLabel="Uploading" success={upload.done} successLabel="Uploaded" onClick={send}>Upload</Button>
+          </CraftTile>
+          <CraftTile n={7} name="Origin-aware menu" note="DropdownMenu, Popover">
+            <DropdownMenu label="Sort by" trigger={<Button variant="outline" size="sm">Sort ▾</Button>} items={[{ label: 'Newest', onSelect: () => undefined }, { label: 'Oldest', onSelect: () => undefined }, { label: 'Name', onSelect: () => undefined }]} />
+          </CraftTile>
+          <CraftTile n={8} name="Search expand" note={<code className="demo-chip">SearchInput expandable</code>}>
+            <SearchInput expandable expandedWidth="12rem" aria-label="Search orders" placeholder="Search orders" />
+          </CraftTile>
+          <CraftTile n={9} name="Velocity tilt" note={<code className="demo-chip">Card tilt</code>}>
+            <Card tilt padding="sm" variant="outlined"><Text size="sm" weight="semibold">Flick across me</Text></Card>
+          </CraftTile>
+          <CraftTile n={10} name="Liquid heart" note={<code className="demo-chip">LikeButton</code>}>
+            <LikeButton count={likes} onPressedChange={(on) => setLikes((n) => n + (on ? 1 : -1))} label="Like this post" />
+          </CraftTile>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
 
 /** One tile of the futuristic CTA gallery: name, tag, the live button on a backdrop, and the prop to copy. */
 function CtaTile({ name, tag, shape, children }: { name: string; tag: string; shape: string; children: ReactNode }) {
@@ -635,6 +718,8 @@ export function App() {
                       </Stack>
                     </CardBody>
                   </Card>
+
+                  <CraftTransitions />
                 </Stack>
               </Section>
 

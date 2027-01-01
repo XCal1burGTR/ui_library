@@ -16,6 +16,7 @@ or inherit them from `ThemeProvider`. Live examples of every block are in the ca
 - [Scrollbars (ScrollArea)](#scrollbars-scrollarea)
 - [Loading loops (Loader)](#loading-loops-loader)
 - [BottomNav and Liquid Glass](#bottomnav-and-liquid-glass)
+- [Craft transitions](#craft-transitions)
 - [Look and feel (Buttons, Glass, Portals, Controls)](#look-and-feel)
 
 ---
@@ -578,6 +579,62 @@ const items = [
 - **High contrast:** the indicator is drawn in the system `Highlight` colour and the active icon in `HighlightText`.
 - **Works without glass too:** it is a solid bar when glass is off, and frosted with `glass`.
 - **Try it:** the catalogue's **Navigation** section has all six on a dark backdrop, plus a labelled light bar.
+
+---
+
+## Craft transitions
+Ten small transitions that make the library feel hand-made. All are opt-in: leave the prop out and the component renders
+exactly as before. Each one has a reduced-motion fallback (no movement, same result), a Windows high contrast fallback,
+and works from the keyboard.
+
+| # | Transition | Turn it on | What it does |
+|---|---|---|---|
+| 1 | Toggle squash | `<Switch squash />` | The knob stretches along the track while it travels, then settles. Only after a real change, never on first paint. |
+| 2 | Hold to confirm | `<Button holdToConfirm />` | Fills while pressed and fires `onClick` only after the hold (1200 ms, or pass a number). A click does nothing. |
+| 3 | Magnetic button | `<Button magnetic />` | Leans up to 6px toward the pointer while it hovers. Mouse and pen only. |
+| 4 | Tap pill glide | already built in | `Tabs`, `SegmentedControl` and `BottomNav transition="glide"` slide their pill to the picked item. |
+| 5 | Skeleton handoff | `<SkeletonHandoff loading skeleton>` | The skeleton fades out while the content settles in, instead of popping. |
+| 6 | Button to progress | `<Button loading loadingProgress={pct} success />` | The button fills with real progress while loading, then draws a check mark and announces `successLabel`. |
+| 7 | Origin-aware menu | automatic | `DropdownMenu` and `Popover` grow out of their trigger, and rise when they open upward. |
+| 8 | Search expand | `<SearchInput expandable />` | A search icon widens into the field, over the content beside it, so nothing moves. |
+| 9 | Velocity tilt | `<Card tilt />` | The card tilts in 3D in proportion to how fast the pointer moves across it, then springs back. |
+| 10 | Liquid heart | `<LikeButton />` | A like toggle whose heart fills with liquid and bursts. |
+
+```tsx
+<Switch squash label="Wi-Fi" defaultChecked />
+
+<Button danger holdToConfirm onClick={deleteProject}>Hold to delete</Button>
+<Button danger holdToConfirm={2000} holdLabel="Press and hold for two seconds to delete">Delete</Button>
+
+<Button magnetic size="lg">Get started</Button>
+
+<SkeletonHandoff loading={isLoading} skeleton={<SkeletonText lines={3} />}>
+  <PatientSummary data={data} />
+</SkeletonHandoff>
+
+<Button loading={uploading} loadingProgress={pct} loadingLabel="Uploading" success={done} successLabel="Uploaded" onClick={upload}>
+  Upload
+</Button>
+
+<SearchInput expandable expandedWidth="18rem" aria-label="Search orders" onSearch={search} />
+
+<Card tilt interactive onClick={open}>…</Card>
+
+<LikeButton pressed={liked} onPressedChange={setLiked} count={likes} label="Like this post" />
+```
+
+- **Hold to confirm, keyboard and access:** a held Space or Enter fills it too; letting go early cancels. Screen readers
+  hear `holdLabel` (default "Press and hold to confirm"). Some people cannot hold a press, so keep another way to do the
+  same thing, such as a `ConfirmDialog` in a menu. Don't use it for payments.
+- **Button to progress:** pass real progress (0 to 100), never a made-up number. The button keeps its width through all
+  three states, and the percentage is read out with `loadingLabel`. Clear `success` after a moment or when the next step starts.
+- **Skeleton handoff:** loads shorter than `delay` (300 ms) swap straight to the content, matching `Skeleton`'s own
+  delay. Shape the skeleton like the content so the height barely changes. The wrapper sets `aria-busy` while loading.
+- **Search expand:** it reserves only the icon's square and opens over the content on its inline-start side. It folds
+  back when it loses focus while empty, or on Escape while empty (Escape with text clears it first).
+- **Liquid heart:** `tone="red"` (default) or `"accent"`. The label stays the same when liked; the pressed state is
+  announced. Pair it with optimistic UI and roll back quietly if the server refuses.
+- **Velocity tilt and magnetic:** both are off under reduced motion, and magnetic ignores touch.
 
 ---
 

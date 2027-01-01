@@ -187,8 +187,8 @@ that apply to it, and see the live preview and the JSX that produces it (`demo/L
 
 **Theme:** `ThemeProvider`, `useTheme`
 **Core:** `Button`, `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`/`RadioGroup`, `Switch`, `Card`, `Badge`,
-`Avatar`, `AvatarGroup`, `Alert`, `Banner`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`
-**Data and layout:** `Table`, `Pagination`, `Skeleton`, `EmptyState`, `DescriptionList`, `Container`, `Stack`, `Grid`, `Drawer`
+`Avatar`, `AvatarGroup`, `Alert`, `Banner`, `ToastProvider`/`useToast`, `Dialog`, `Tabs`, `Tooltip`, `LikeButton`
+**Data and layout:** `Table`, `Pagination`, `Skeleton`/`SkeletonText`/`SkeletonHandoff`, `EmptyState`, `DescriptionList`, `Container`, `Stack`, `Grid`, `Drawer`
 **Forms and navigation:** `FormField`, `Combobox`, `Navbar`, `BottomNav`, `Breadcrumb`, `Sidebar`, `Wizard`
 **Date and time:** `DatePicker`, `TimePicker`, `TimeRangePicker`, `DateTimePicker`, `DateRangePicker`, `DateTimeRangePicker`, `Calendar`, `TimeClock`, `TimeColumns`
 **Inputs:** `PasswordInput`, `SearchInput`, `NumberInput`, `PhoneInput`, `CurrencyInput`, `TagsInput`, `MultiSelect`, `CheckboxGroup` (multi-check, select all, max), `OtpInput`, `Slider`, `FileUpload`
@@ -230,6 +230,15 @@ Details: [docs/USAGE.md](docs/USAGE.md#loading-loops-loader); every loop is in t
 <BottomNav glass="liquid" transition="lift" items={items} value={tab} onValueChange={setTab} />
 ```
 Details: [docs/USAGE.md](docs/USAGE.md#bottomnav-and-liquid-glass); live bars are in the catalogue under **Navigation**.
+
+### Craft transitions
+Ten opt-in transitions: `Switch squash`, `Button holdToConfirm`, `Button magnetic`, the pill glide already in `Tabs`,
+`SegmentedControl` and `BottomNav`, `SkeletonHandoff`, `Button loadingProgress` + `success`, origin-aware `DropdownMenu` and
+`Popover`, `SearchInput expandable`, `Card tilt` and `LikeButton` (liquid heart).
+```tsx
+<Button danger holdToConfirm onClick={remove}>Hold to delete</Button>
+```
+Details: [docs/USAGE.md](docs/USAGE.md#craft-transitions); every one is live in the catalogue under **Buttons**.
 
 ### Scrollbars
 `ScrollArea` has three native-scroll scrollbar styles, for vertical or `horizontal` content: `thin` (default), `rail` (wide, always visible) and `overlay` (shows on hover, focus or scroll).
@@ -281,7 +290,8 @@ Windows high contrast (`forced-colors`) shows checked radios and checkboxes, the
 ---
 
 ## Claude skill
-`skills/xtremisx-ui/SKILL.md` teaches an AI assistant (Claude Code, Claude apps) to use the library correctly: install and
+`skills/xtremisx-ui/SKILL.md` teaches an AI assistant (Claude Code, Claude apps) to design with the library (which block for
+which screen, layout and spacing, theming, motion, the 10 UI states, accessibility) and to use it correctly: install and
 import, theming, the `xu:` rule, every component with its key props, recipes and pitfalls. `skills/xtremisx-ui/reference/api.md`
 is the full API, generated from the source. Copy the folder into `.claude/skills/` in a project to use it in Claude Code. The
 export ZIP includes it.

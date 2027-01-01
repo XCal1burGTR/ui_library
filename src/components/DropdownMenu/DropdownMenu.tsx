@@ -29,7 +29,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
   const wrap = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [first, setFirst] = useState<'first' | 'last'>('first');
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; ox: number; up: boolean } | null>(null);
   const id = useId();
 
   const enabled = () => Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? []);
@@ -53,7 +53,10 @@ export function DropdownMenu(props: DropdownMenuProps) {
     const above = r.top - GAP - h;
     const fitsBelow = below + h <= window.innerHeight - EDGE;
     const top = fitsBelow || above < EDGE ? below : above;
-    setPos((p) => (p && p.top === top && p.left === left ? p : { top, left }));
+    // Origin-aware: the panel grows out of the trigger (its centre, on the side the panel opens from).
+    const ox = Math.round(Math.max(0, Math.min(w, r.left + r.width / 2 - left)));
+    const up = top < r.top;
+    setPos((p) => (p && p.top === top && p.left === left && p.ox === ox && p.up === up ? p : { top, left, ox, up }));
   }, [align]);
 
   useLayoutEffect(() => {
@@ -100,7 +103,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
 
   // Inside a modal <dialog>, portal into the dialog (top layer) instead of document.body.
   const host = open && typeof document !== 'undefined' ? (wrap.current?.closest('dialog') ?? document.body) : null;
-  const menuStyle: CSSProperties = { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' };
+  const menuStyle: CSSProperties = { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos ? `${pos.ox}px ${pos.up ? '100%' : '0'}` : undefined };
 
   return (
     <span ref={wrap} {...scopeAttrs(scope)} className="xu:relative xu:inline-flex">
@@ -126,6 +129,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
               id={id}
               role="menu"
               data-xu-popup=""
+              data-side={pos?.up ? 'top' : 'bottom'}
               aria-label={label}
               onKeyDown={onMenuKey}
               style={menuStyle}

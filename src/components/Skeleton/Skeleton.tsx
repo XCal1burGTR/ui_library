@@ -1,4 +1,4 @@
-import { type CSSProperties, type HTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { useDelayedFlag } from '../../hooks';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 
@@ -51,6 +51,54 @@ export function SkeletonText(props: SkeletonTextProps) {
       {Array.from({ length: lines }, (_, i) => (
         <Skeleton key={i} shape="text" height="0.875rem" delay={delay} width={i === lines - 1 && lines > 1 ? '60%' : '100%'} />
       ))}
+    </div>
+  );
+}
+
+export interface SkeletonHandoffProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ScopeProps {
+  /** While true the skeleton shows; when it turns false the content fades in over it. */
+  loading: boolean;
+  /** The placeholder, shaped like the content (`Skeleton`, `SkeletonText` or your own layout of them). */
+  skeleton: ReactNode;
+  children: ReactNode;
+  /** Read out while loading. Default "Loading". */
+  label?: string;
+  /** Loads shorter than this (ms) swap straight to the content, matching the skeleton's own delay. Default 300. */
+  delay?: number;
+}
+
+/**
+ * Skeleton handoff: the skeleton and the content share one grid cell, and when `loading` ends the content fades and
+ * settles in while the skeleton fades out, instead of popping. Under reduced motion it swaps without animation.
+ * Shape the skeleton like the real content so the height barely changes.
+ */
+export function SkeletonHandoff(props: SkeletonHandoffProps) {
+  const [scope, rest] = splitScope(props);
+  const { loading, skeleton, children, label = 'Loading', delay = 300, className, ...native } = rest;
+  const startedAt = useRef<number | null>(loading ? Date.now() : null);
+  const [leaving, setLeaving] = useState(false);
+  const [animate, setAnimate] = useState(false);
+
+  useEffect(() => {
+    if (loading) {
+      startedAt.current = Date.now();
+      setLeaving(false);
+      setAnimate(false);
+      return;
+    }
+    const shown = startedAt.current !== null && Date.now() - startedAt.current >= delay;
+    startedAt.current = null;
+    if (!shown) return;
+    setAnimate(true);
+    setLeaving(true);
+    const t = setTimeout(() => setLeaving(false), 320);
+    return () => clearTimeout(t);
+  }, [loading, delay]);
+
+  return (
+    <div {...native} {...scopeAttrs(scope)} aria-busy={loading || undefined} className={cx('xu-handoff', className)}>
+      {(loading || leaving) && <div className={cx('xu-handoff-skeleton', leaving && 'xu-handoff-out')} aria-hidden="true">{skeleton}</div>}
+      {loading ? <span className="xu-sr-only" role="status">{label}</span> : <div className={cx('xu-handoff-content', animate && 'xu-handoff-in')}>{children}</div>}
     </div>
   );
 }

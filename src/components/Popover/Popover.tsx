@@ -30,7 +30,7 @@ export function Popover(props: PopoverProps) {
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const wrap = useRef<HTMLSpanElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; ox: number; up: boolean } | null>(null);
   const id = useId();
 
   const triggerEl = () => wrap.current?.querySelector<HTMLElement>('[aria-haspopup]') ?? null;
@@ -56,7 +56,10 @@ export function Popover(props: PopoverProps) {
     const top = side === 'top'
       ? (fitsAbove || !fitsBelow ? above : below)
       : (fitsBelow || !fitsAbove ? below : above);
-    setPos((p) => (p && p.top === top && p.left === left ? p : { top, left }));
+    // Origin-aware: the panel grows out of the trigger (its centre, on the side the panel opens from).
+    const ox = Math.round(Math.max(0, Math.min(w, r.left + r.width / 2 - left)));
+    const up = top < r.top;
+    setPos((p) => (p && p.top === top && p.left === left && p.ox === ox && p.up === up ? p : { top, left, ox, up }));
   }, [side, align]);
 
   useLayoutEffect(() => {
@@ -86,7 +89,7 @@ export function Popover(props: PopoverProps) {
   }, [isOpen, pos]);
 
   const host = isOpen && typeof document !== 'undefined' ? (wrap.current?.closest('dialog') ?? document.body) : null;
-  const popStyle: CSSProperties = { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' };
+  const popStyle: CSSProperties = { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden', transformOrigin: pos ? `${pos.ox}px ${pos.up ? '100%' : '0'}` : undefined };
 
   return (
     <span ref={wrap} {...scopeAttrs(scope)} className="xu:relative xu:inline-flex">
@@ -108,6 +111,7 @@ export function Popover(props: PopoverProps) {
               id={id}
               role="dialog"
               data-xu-popup=""
+              data-side={pos?.up ? 'top' : 'bottom'}
               aria-label={label}
               tabIndex={-1}
               onKeyDown={(e) => bridgeTab(

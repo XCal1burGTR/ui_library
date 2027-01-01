@@ -45,6 +45,7 @@ export * from './components/BottomNav';
 
 // Additional components
 export * from './components/Toggle';
+export * from './components/LikeButton';
 export * from './components/Spinner';
 export * from './components/Loader';
 export * from './components/Progress';
