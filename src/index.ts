@@ -4,7 +4,7 @@ import './styles/load';
 export { ThemeProvider, useTheme, useOptionalTheme, Portal } from './components/ThemeProvider';
 export type { ThemeProviderProps, ThemeState } from './components/ThemeProvider';
 export { ACCENTS, cx } from './utils/scope';
-export type { Accent, Mode, ScopeProps, Responsive } from './utils/scope';
+export type { Accent, Glass, Mode, ScopeProps, Responsive } from './utils/scope';
 
 // Core
 export * from './components/Button';
@@ -41,10 +41,12 @@ export * from './components/Typography';
 export * from './components/Navbar';
 export * from './components/Breadcrumb';
 export * from './components/Sidebar';
+export * from './components/BottomNav';
 
 // Additional components
 export * from './components/Toggle';
 export * from './components/Spinner';
+export * from './components/Loader';
 export * from './components/Progress';
 export * from './components/Slider';
 export * from './components/Divider';

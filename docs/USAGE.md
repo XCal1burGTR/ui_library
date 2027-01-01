@@ -14,6 +14,8 @@ or inherit them from `ThemeProvider`. Live examples of every block are in the ca
 - [Button shapes (futuristic CTAs)](#button-shapes)
 - [Button loading spinners](#button-loading-spinners)
 - [Scrollbars (ScrollArea)](#scrollbars-scrollarea)
+- [Loading loops (Loader)](#loading-loops-loader)
+- [BottomNav and Liquid Glass](#bottomnav-and-liquid-glass)
 - [Look and feel (Buttons, Glass, Portals, Controls)](#look-and-feel)
 
 ---
@@ -501,6 +503,81 @@ const [saving, setSaving] = useState(false);
 - **Touch and high contrast:** touch screens keep their own overlay bars, and Windows high contrast mode lets the system draw every bar.
 - **Browsers:** the standard `scrollbar-width` / `scrollbar-color` properties are used (Chrome 121+, Firefox, Safari 18.2+). The rail's rounded thumb uses `::-webkit-scrollbar` in Chrome, Edge and older Safari; Firefox shows the same bar with the standard properties.
 - **Try it:** the catalogue's **Display** section has a "Scrollbars" card with all three, vertical and horizontal, and a Scroll area option in the Display lab.
+
+---
+
+## Loading loops (Loader)
+`Loader` is a set of 16 loading animations for pages, panels and empty areas. Pick one with `variant`. For the spinner inside a
+button keep using `Button loading` (or `Spinner`), which is sized to text.
+
+| `variant` | Looks like |
+|---|---|
+| `comet` (default) | A ring with a gradient comet tail |
+| `bounce` | Four dots, hopping one after another |
+| `count` | A progress ring with the percentage in the middle (pass `value`) |
+| `spin` | Radial spokes fading in turn |
+| `wave` | Equalizer bars of different heights |
+| `tide` | A circle filling with a wavy liquid |
+| `matrix` | A dot grid with a ripple running across |
+| `infinity` | A figure-eight with a travelling stroke |
+| `echo` | Rings pulsing out from a dot |
+| `rings` | Nested arcs turning at different speeds |
+| `glide` | An indeterminate bar with a sliding pill (3em wide) |
+| `sand` | An hourglass that drains and flips |
+| `atom` | Three orbits with electrons |
+| `shift` | Three chevrons moving forward |
+| `bloom` | Dots breathing around a centre dot |
+| `tiles` | Four rounded squares shuffling in a 2x2 grid |
+
+```tsx
+<Loader />                                                      {/* comet, md */}
+<Loader variant="tide" size="lg" label="Loading results" />
+<Loader variant="tiles" accent="orange" mode="dark" />
+<Loader variant="count" value={uploaded} max={total} label="Upload progress" />
+```
+
+- **Props:** `variant`, `size` (`sm` 24px, `md` 40px default, `lg` 64px), `label` (read out by screen readers, default "Loading"), `value` and `max` (`count` only), plus `mode`, `accent`, `glass`.
+- **`count`:** with `value` it is a `role="progressbar"` with `aria-valuenow`; without `value` it is a spinning ring with no number. Give it real progress, never a made-up count. The number is small at `sm`, so use `md` or `lg`.
+- **Colour:** paints in the accent (`currentColor`), so change it with `accent`; `mode` and `glass` apply as everywhere else.
+- **Accessibility and motion:** `role="status"` with a hidden label. Under `prefers-reduced-motion: reduce` each loop holds a still frame and fades slowly. In Windows high contrast it draws in the system text colour.
+- **Performance:** animations use `transform` and `opacity` only, except `infinity`, which moves a stroke dash on a small SVG.
+
+---
+
+## BottomNav and Liquid Glass
+**Liquid Glass** is an opt-in style of the existing glass: pass `glass="liquid"` to any component or `defaultGlass="liquid"` to `ThemeProvider`.
+It keeps everything glass does (`data-xu-glass="true"`) and adds `data-xu-liquid="true"`: a clearer fill, deeper blur, more colour pulled
+through, a bright top rim and an inner glow. `glass` (`true`) and `glass={false}` are unchanged. Popups and dialogs keep their dense glass so
+text stays readable. Without `backdrop-filter` support, or under `prefers-reduced-transparency: reduce`, liquid surfaces turn solid.
+
+`BottomNav` is a bottom navigation bar (icons, optional labels) with a moving active indicator.
+
+```tsx
+const items = [
+  { value: 'home', label: 'Home', icon: <HomeIcon />, href: '/' },
+  { value: 'search', label: 'Search', icon: <SearchIcon />, href: '/search' },
+  { value: 'saved', label: 'Saved', icon: <HeartIcon />, href: '/saved' },
+];
+
+<BottomNav glass="liquid" transition="merge" items={items} value={tab} onValueChange={setTab} fixed />
+```
+
+| `transition` | The active indicator |
+|---|---|
+| `glide` (default) | A glossy pill slides between icons |
+| `stretch` | A rounded rectangle stretches toward the target, then snaps to size |
+| `merge` | Two glass blobs fuse as it moves |
+| `lift` | The active icon rises out of the bar in a round bubble |
+| `orbit` | A rounded-square tile with dots circling its edge |
+| `ripple` | An orb with a ripple ring |
+
+- **Props:** `items` (`value`, `label`, `icon`, optional `href`, `disabled`), `value` / `defaultValue` / `onValueChange`, `transition`, `label` (name of the `<nav>` landmark, default "Main"), `showLabels`, `fixed` (pins it above the home indicator), `renderLink` for routers, plus `mode`, `accent`, `glass`.
+- **Items:** with `href` an item is a link, otherwise a button. The active one has `aria-current="page"`. Without `showLabels` the label becomes the item's `aria-label` and tooltip. Icons are hidden from screen readers; draw them with `currentColor`.
+- **Keyboard:** the bar is one tab stop. Arrow keys (flipped in right-to-left pages), Home and End move between items; Enter or Space opens one. The focus ring is never clipped.
+- **Motion:** the indicator animates `transform` and `opacity` with the Web Animations API. Under `prefers-reduced-motion: reduce` it jumps without animation and the orbit dots stop.
+- **High contrast:** the indicator is drawn in the system `Highlight` colour and the active icon in `HighlightText`.
+- **Works without glass too:** it is a solid bar when glass is off, and frosted with `glass`.
+- **Try it:** the catalogue's **Navigation** section has all six on a dark backdrop, plus a labelled light bar.
 
 ---
 

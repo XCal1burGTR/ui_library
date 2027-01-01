@@ -104,6 +104,22 @@
     --xu-s-blur: 26px;
     --xu-s-sat: 175%;
   }
+  /* Liquid Glass (glass="liquid"): the same glass, thinner and clearer, with a deeper blur and more colour pulled through.
+     It only ever adds data-xu-liquid next to data-xu-glass="true", so plain glass is untouched, and the
+     data-xu-glass="false" resets below still turn it off for a subtree. */
+  [data-xu-liquid="true"],
+  [data-xu-liquid="true"] [data-xu-theme] {
+    --xu-s-bg: light-dark(rgb(255 255 255 / 0.34), rgb(22 24 30 / 0.34));
+    --xu-s-border: light-dark(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.16));
+    --xu-s-field: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.08));
+    --xu-s-edge: light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.32));
+    --xu-s-blur: 18px;
+    --xu-s-sat: 210%;
+    /* Rim light and inner glow used by .xu-surface and the BottomNav indicator in liquid scopes. */
+    --xu-liquid-rim: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.36));
+    --xu-liquid-glow: light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.1));
+    --xu-liquid-shade: light-dark(rgb(20 30 60 / 0.16), rgb(0 0 0 / 0.5));
+  }
   /* Nested opposite-mode surfaces over a frosted backdrop stay dense enough for crisp text contrast. */
   [data-xu-glass="true"] [data-xu-theme="light"] [data-xu-theme="dark"] {
     --xu-s-bg: rgb(19 19 21 / 0.92);

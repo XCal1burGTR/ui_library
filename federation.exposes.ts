@@ -14,9 +14,9 @@ export const components = [
   // data & layout
   'Table', 'Pagination', 'Skeleton', 'EmptyState', 'Layout', 'Drawer',
   // forms & navigation
-  'FormField', 'Combobox', 'DatePicker', 'TimePicker', 'TextFields', 'MultiSelect', 'Typography', 'Navbar', 'Breadcrumb', 'Sidebar',
+  'FormField', 'Combobox', 'DatePicker', 'TimePicker', 'TextFields', 'MultiSelect', 'Typography', 'Navbar', 'Breadcrumb', 'Sidebar', 'BottomNav',
   // toggles, feedback, overlays, inputs
-  'Toggle', 'Spinner', 'Progress', 'Slider', 'Divider', 'Chip', 'Accordion', 'Popover', 'DropdownMenu', 'Stepper', 'FileUpload', 'OtpInput', 'Rating',
+  'Toggle', 'Spinner', 'Loader', 'Progress', 'Slider', 'Divider', 'Chip', 'Accordion', 'Popover', 'DropdownMenu', 'Stepper', 'FileUpload', 'OtpInput', 'Rating',
   // display, feedback, utilities
   'StatCard', 'Timeline', 'Image', 'CircularProgress', 'CopyButton', 'ConfirmDialog', 'Collapsible', 'ScrollArea', 'Changelog',
   // page & form building blocks
