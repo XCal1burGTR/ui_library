@@ -1,0 +1,70 @@
+DRAFT FOR REVIEW. This licence was drafted by an AI assistant as a starting point. It is not legal advice and has
+not been reviewed by a lawyer. Have it reviewed, fill in the [bracketed] details, and delete this notice before you
+sell or share Xtremisx UI under it.
+
+XTREMISX UI COMMERCIAL LICENCE (END USER LICENCE AGREEMENT)
+
+Copyright (c) 2026-2027 [Licensor name]. All rights reserved.
+
+1. Definitions
+   "Licensor" means [Licensor name], the owner of Xtremisx UI.
+   "Software" means Xtremisx UI: its source code, compiled files, styles, design tokens, documentation, catalogue,
+   exported component packs and the accompanying Claude skills, in any version the Licensee receives.
+   "Licensee" means the person, or the organisation on whose behalf the person accepts this licence, who bought a
+   licence.
+   "Seat" means one named developer who is licensed to use the Software.
+   "End Product" means an application, website, internal tool or other product built by the Licensee in which the
+   Software is incorporated and which offers substantial functionality of its own beyond the Software.
+
+2. Grant of licence
+   On payment of the licence fee, the Licensor grants the Licensee a non-exclusive, non-transferable, worldwide licence
+   for the number of Seats purchased to:
+   (a) use, copy and modify the Software to build End Products;
+   (b) create an unlimited number of End Products, for the Licensee or for the Licensee's clients, including commercial
+       End Products that are sold or offered as a service;
+   (c) distribute the Software to End Product users only in compiled or bundled form as part of an End Product.
+   Each developer who works with the Software's source code needs their own Seat. People who only use an End Product
+   do not need a Seat.
+
+3. Restrictions
+   The Licensee must not:
+   (a) sell, resell, sublicense, rent, lease, share, give away or otherwise distribute the Software, or any part of it,
+       on its own, in source form, or in any form that lets others use it outside an End Product;
+   (b) use the Software to create, or include it in, a UI kit, component library, design system, theme, template,
+       starter kit, page builder or similar product that competes with the Software, whether free or paid;
+   (c) publish the Software's source code, or modified versions of it, in a public repository or package registry;
+   (d) remove or alter copyright or licence notices in the Software;
+   (e) share licence keys, account access or downloads with people who do not hold a Seat.
+
+4. Updates
+   The licence includes updates the Licensor releases within the same major version the Licensee bought (for example,
+   every 1.x release for a licence bought for version 1). New major versions may require a new or upgraded licence.
+   The Licensor has no obligation to release updates or to provide support.
+
+5. Ownership
+   The Software is licensed, not sold. The Licensor keeps all rights, title and interest in the Software. The Licensee
+   owns the End Products it builds, excluding the Software itself.
+
+6. Termination
+   This licence ends automatically if the Licensee breaches it. On termination the Licensee must stop using the
+   Software for new work and delete copies that are not part of already distributed End Products. End Products
+   distributed before termination in compliance with this licence may continue to be used.
+
+7. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. THE LICENSEE IS RESPONSIBLE
+   FOR TESTING THE SOFTWARE IN ITS OWN END PRODUCTS, INCLUDING FOR ACCESSIBILITY AND SECURITY.
+
+8. Limitation of liability
+   TO THE EXTENT PERMITTED BY LAW, THE LICENSOR IS NOT LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL
+   DAMAGES, OR FOR LOST PROFITS, DATA OR BUSINESS, ARISING FROM THE SOFTWARE OR THIS LICENCE. THE LICENSOR'S TOTAL
+   LIABILITY IS LIMITED TO THE LICENCE FEE THE LICENSEE PAID.
+
+9. Refunds
+   [Refund terms, for example: full refund within 14 days of purchase if the Software has not been used in an End
+   Product.]
+
+10. Governing law
+   This licence is governed by the laws of [country / state], and disputes are subject to the courts of [city].
+
+Contact: [licensing email address]

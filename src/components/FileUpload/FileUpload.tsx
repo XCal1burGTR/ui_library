@@ -69,9 +69,10 @@ export function FileUpload(props: FileUploadProps) {
           disabled && 'xu:opacity-50',
         )}
       >
-        <input ref={input} id={id} type="file" accept={accept} multiple={multiple} disabled={disabled} className="xu-sr-only" onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ''; }} />
         <svg className="xu:size-8 xu:text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
-        <label htmlFor={id} className="xu-focus-within xu:cursor-pointer xu:rounded xu:text-sm xu:font-semibold xu:text-accent xu:underline-offset-4 xu:hover:underline">
+        {/* The hidden input sits inside its label so the label shows the focus ring when the input is focused. */}
+        <label htmlFor={id} className="xu-focus-within xu:relative xu:cursor-pointer xu:rounded xu:text-sm xu:font-semibold xu:text-accent xu:underline-offset-4 xu:hover:underline">
+          <input ref={input} id={id} type="file" accept={accept} multiple={multiple} disabled={disabled} className="xu-sr-only" onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ''; }} />
           {label}
         </label>
         <p className="xu:m-0 xu:text-xs xu:text-muted">{hint ?? 'or drag and drop here'}</p>

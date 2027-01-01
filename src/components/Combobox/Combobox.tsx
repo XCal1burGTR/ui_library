@@ -142,7 +142,7 @@ export function Combobox(props: ComboboxProps) {
       case 'Enter': if (open && shown[active]) { e.preventDefault(); choose(shown[active]); } break;
       case 'Escape':
         if (open) { e.preventDefault(); close(); }
-        else if (selected) { setSelected(null); setQuery(null); } // second Esc clears
+        else if (selected) { e.preventDefault(); setSelected(null); setQuery(null); } // second Esc clears, and stays in the dialog
         break;
       case 'Tab': close(); break;
     }

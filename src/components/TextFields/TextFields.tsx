@@ -166,6 +166,7 @@ export function NumberInput(props: NumberInputProps) {
         </button>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="text"
           inputMode={places > 0 ? 'decimal' : 'numeric'}
           role="spinbutton"
@@ -358,6 +359,7 @@ export function PhoneInput(props: PhoneInputProps) {
         </select>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="tel"
           inputMode="tel"
           autoComplete="tel-national"
@@ -445,6 +447,7 @@ export function CurrencyInput(props: CurrencyInputProps) {
         </span>
         <input
           {...field}
+          aria-label={rest['aria-label']}
           type="text"
           inputMode="decimal"
           placeholder={placeholder}

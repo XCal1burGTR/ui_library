@@ -1,6 +1,7 @@
 import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useClickOutside } from '../../hooks';
+import { focusAfter } from '../../utils/focus';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 import { useOptionalTheme } from '../ThemeProvider/ThemeProvider';
 
@@ -88,7 +89,12 @@ export function DropdownMenu(props: DropdownMenuProps) {
       case 'Home': move(0); break;
       case 'End': move(list.length - 1); break;
       case 'Escape': e.preventDefault(); closeToTrigger(); break;
-      case 'Tab': setOpen(false); break;
+      case 'Tab':
+        // The menu is portalled: hand focus back next to the trigger instead of the end of the page.
+        e.preventDefault();
+        if (e.shiftKey) closeToTrigger();
+        else { if (wrap.current) focusAfter(wrap.current, menuRef.current, wrap.current.querySelector<HTMLElement>('[aria-haspopup]')); setOpen(false); }
+        break;
     }
   };
 

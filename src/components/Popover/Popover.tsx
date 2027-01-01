@@ -1,6 +1,7 @@
-import { cloneElement, useCallback, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useClickOutside, useControllableState, useEscapeKey } from '../../hooks';
+import { bridgeTab, focusAfter, focusFirstIn } from '../../utils/focus';
 import { cx, scopeAttrs, splitScope, type ScopeProps } from '../../utils/scope';
 import { useOptionalTheme } from '../ThemeProvider/ThemeProvider';
 
@@ -32,10 +33,11 @@ export function Popover(props: PopoverProps) {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const id = useId();
 
+  const triggerEl = () => wrap.current?.querySelector<HTMLElement>('[aria-haspopup]') ?? null;
   useClickOutside([wrap, popRef], () => setOpen(false), isOpen);
   useEscapeKey(() => {
     setOpen(false);
-    wrap.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus();
+    triggerEl()?.focus();
   }, isOpen);
 
   const place = useCallback(() => {
@@ -74,6 +76,15 @@ export function Popover(props: PopoverProps) {
     };
   }, [isOpen, place]);
 
+  // Move keyboard focus into the panel once it is placed (it is portalled, so the Tab order would never reach it).
+  const movedIn = useRef(false);
+  useEffect(() => {
+    if (!isOpen) { movedIn.current = false; return; }
+    if (!pos || movedIn.current) return;
+    movedIn.current = true;
+    if (!popRef.current?.contains(document.activeElement)) focusFirstIn(popRef.current);
+  }, [isOpen, pos]);
+
   const host = isOpen && typeof document !== 'undefined' ? (wrap.current?.closest('dialog') ?? document.body) : null;
   const popStyle: CSSProperties = { position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' };
 
@@ -98,6 +109,12 @@ export function Popover(props: PopoverProps) {
               role="dialog"
               data-xu-popup=""
               aria-label={label}
+              tabIndex={-1}
+              onKeyDown={(e) => bridgeTab(
+                e, popRef.current,
+                () => { setOpen(false); triggerEl()?.focus(); },
+                () => { if (wrap.current) focusAfter(wrap.current, popRef.current, triggerEl()); setOpen(false); },
+              )}
               style={popStyle}
               className={cx(
                 'xu-surface xu-pop xu-scroll xu:z-[100] xu:w-max xu:max-w-[min(22rem,calc(100vw-1rem))] xu:max-h-[calc(100dvh-1rem)] xu:overflow-y-auto xu:rounded-xl xu:p-4 xu:text-sm xu:text-fg xu:shadow-xu-lg',

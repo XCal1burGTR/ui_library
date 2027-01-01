@@ -273,7 +273,21 @@ Blocked days and times are shown struck through and can't be picked. The standal
 (keeps its width, sets `aria-busy`). `Skeleton` waits 300 ms and is still under reduced motion.
 `EmptyState` covers `empty`, `no-results`, `error`, `offline`, `denied`, and `session-expired`. `Toast` uses one polite live region
 (errors use `role="alert"`). `Dialog` and `Drawer` use native `<dialog>` for focus trap, Escape and focus
-return. `DropdownMenu` and `Popover` portal out of scrolling/overflowing containers (`closest('dialog') ?? document.body`). `Combobox` follows the ARIA 1.2 pattern. Date and time pickers default to a 24-hour clock (`hour12` opt-in). All animation respects `prefers-reduced-motion`.
+return. Escape closes only the top layer: a popup inside a `Dialog` or `Drawer` closes first, without closing the dialog.
+`DropdownMenu` and `Popover` portal out of scrolling/overflowing containers (`closest('dialog') ?? document.body`); focus moves into
+`Popover` and picker panels when they open, Tab leaves them next to their trigger, and focus returns to the field after a date pick.
+Windows high contrast (`forced-colors`) shows checked radios and checkboxes, the selected tab, the active option, pressed toggles and field focus in system colours. `Combobox` follows the ARIA 1.2 pattern. Date and time pickers default to a 24-hour clock (`hour12` opt-in). All animation respects `prefers-reduced-motion`.
+
+---
+
+## Claude skill
+`skills/xtremisx-ui/SKILL.md` teaches an AI assistant (Claude Code, Claude apps) to use the library correctly: install and
+import, theming, the `xu:` rule, every component with its key props, recipes and pitfalls. `skills/xtremisx-ui/reference/api.md`
+is the full API, generated from the source. Copy the folder into `.claude/skills/` in a project to use it in Claude Code. The
+export ZIP includes it.
+
+## Licence
+Xtremisx UI is commercial software, licensed per developer seat. See [LICENSE](LICENSE).
 
 ---
 
@@ -284,6 +298,7 @@ src/styles/              tokens.css (themes), components.css, index.css (Tailwin
 src/hooks/               useControllableState, useMediaQuery, useDelayedFlag, …
 src/utils/scope.ts       theme props, cx(), responsive helpers
 federation.exposes.ts    what hosts can import
+skills/xtremisx-ui/      Claude skill for using the library
 demo/                    the catalogue site (demo/export/ builds the downloadable component ZIP)
 host-example/            a separate app consuming the remote
 ```

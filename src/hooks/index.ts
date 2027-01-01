@@ -78,16 +78,27 @@ export function useClickOutside(
   }, [enabled]);
 }
 
-/** Call `handler` on Escape while `enabled`. */
+// Escape layers: only the most recently opened layer handles Escape, and it consumes the key (preventDefault), so a
+// popup inside a Dialog or Drawer closes itself without the browser also closing the native <dialog> around it.
+const escapeLayers: Array<{ current: () => void }> = [];
+function onEscapeLayerKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || e.defaultPrevented || escapeLayers.length === 0) return;
+  e.preventDefault();
+  escapeLayers[escapeLayers.length - 1].current();
+}
+
+/** Call `handler` on Escape while `enabled`. The newest enabled caller wins, and the Escape is consumed. */
 export function useEscapeKey(handler: () => void, enabled = true) {
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
   useEffect(() => {
     if (!enabled) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handlerRef.current();
+    escapeLayers.push(handlerRef);
+    if (escapeLayers.length === 1) document.addEventListener('keydown', onEscapeLayerKey);
+    return () => {
+      const i = escapeLayers.lastIndexOf(handlerRef);
+      if (i >= 0) escapeLayers.splice(i, 1);
+      if (escapeLayers.length === 0) document.removeEventListener('keydown', onEscapeLayerKey);
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
   }, [enabled]);
 }

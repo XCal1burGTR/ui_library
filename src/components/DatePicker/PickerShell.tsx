@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useClickOutside, useEscapeKey, useIsMobile } from '../../hooks';
+import { bridgeTab, focusAfter, focusFirstIn } from '../../utils/focus';
 import { cx, scopeAttrs, type ScopeProps } from '../../utils/scope';
 import { Modal } from '../Dialog/Modal';
 import { StatusIcon, fieldBase, fieldBorder, fieldSizes } from '../Input/Input';
@@ -129,6 +130,25 @@ export function PickerShell(props: PickerShellProps) {
     };
   }, [open, isMobile, place]);
 
+  // Focus bridge for the portalled popup: move focus in when it opens from the button, and when it closes while focus
+  // was inside (a date picked, Done, Today), put focus back on the field instead of dropping it on <body>.
+  const focusInside = useRef(false);
+  const movedIn = useRef(false);
+  useEffect(() => {
+    if (!open || isMobile) {
+      movedIn.current = false;
+      if (!open && focusInside.current) {
+        focusInside.current = false;
+        const a = document.activeElement;
+        if (!a || a === document.body || !a.isConnected) focusRef.current?.focus();
+      }
+      return;
+    }
+    if (!pos || movedIn.current) return;
+    movedIn.current = true;
+    if (!viaInput && !popRef.current?.contains(document.activeElement)) focusFirstIn(popRef.current);
+  }, [open, isMobile, pos, viaInput]);
+
   const content = typeof children === 'function' ? children(!viaInput) : children;
   const body = (
     <>
@@ -218,6 +238,14 @@ export function PickerShell(props: PickerShellProps) {
               id={popId}
               role="dialog"
               aria-label={label}
+              tabIndex={-1}
+              onFocus={() => { focusInside.current = true; }}
+              onBlur={(e) => { const to = e.relatedTarget as Node | null; if (to && !popRef.current?.contains(to)) focusInside.current = false; }}
+              onKeyDown={(e) => bridgeTab(
+                e, popRef.current,
+                () => { focusInside.current = false; onOpenChange(false); focusRef.current?.focus(); },
+                () => { focusInside.current = false; if (wrapRef.current) focusAfter(wrapRef.current, popRef.current, focusRef.current); onOpenChange(false); },
+              )}
               style={popStyle}
               className="xu-surface xu-pop xu:z-[100] xu:w-max xu:max-w-[calc(100vw-1rem)] xu:max-h-[calc(100dvh-1rem)] xu:overflow-y-auto xu:overflow-x-hidden xu:rounded-2xl xu:p-3 xu:text-fg xu:shadow-xu-lg"
             >

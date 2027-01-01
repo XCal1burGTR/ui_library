@@ -1518,3 +1518,30 @@
     .xu-bnav-item[aria-current="page"] { forced-color-adjust: none; color: HighlightText; }
   }
 }
+
+/* ───────────── Windows high contrast (forced-colors) for selected, active and focus states ─────────────
+   The system replaces backgrounds and shadows with its own colours, so states drawn only with a fill or a glow would
+   vanish. These draw them with system colours instead. !important is needed to beat the xu: utilities layer and is
+   limited to forced-colors mode. */
+@layer xu-components {
+  @media (forced-colors: active) {
+    /* Radios and checkboxes drawn with appearance: none: checked fill, the radio dot and the tick. */
+    input:is([type="radio"], [type="checkbox"])[class*="xu:"]:is(:checked, :indeterminate) {
+      forced-color-adjust: none; background: Highlight !important; border-color: Highlight !important;
+    }
+    input[type="radio"][class*="xu:"] + span { forced-color-adjust: none; background: HighlightText !important; }
+    input[type="checkbox"][class*="xu:"] ~ .xu-cb-mark { forced-color-adjust: none; color: HighlightText !important; }
+    /* Active option in Select / Combobox listboxes, the selected tab, pressed toggles and picked calendar days. */
+    [role="option"][data-active="true"],
+    [role="tab"][aria-selected="true"],
+    button[aria-pressed="true"][class*="xu:"] {
+      forced-color-adjust: none; background: Highlight !important; color: HighlightText !important;
+    }
+    [role="option"][aria-selected="true"] { outline: 1px solid CanvasText; outline-offset: -3px; }
+    /* Fields show focus with a glow (box-shadow), which high contrast removes: give them a real outline. */
+    :is(input, textarea, select)[class*="xu:"]:focus-visible,
+    button[aria-haspopup][class*="xu:"]:focus-visible {
+      outline: 2px solid Highlight !important; outline-offset: 2px !important;
+    }
+  }
+}
